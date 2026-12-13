@@ -327,7 +327,7 @@ cargo test
 
 ## Related projects
 
-brat stands on its own: nothing here requires any other project. It is maintained in the [tokenshore](https://github.com/tokenshore) organization alongside other tools for building software with AI agents.
+brat stands on its own; its only dependency is [grite](https://github.com/tokenshore/grite). It is maintained in the [tokenshore](https://github.com/tokenshore) organization alongside other tools for building software with AI agents.
 
 ## License
 
