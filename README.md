@@ -325,10 +325,9 @@ cargo test
 
 ---
 
-## Part of the tokenshore software factory
+## Related projects
 
-brat is the lightweight way in: parallel agents on one repository, sharing grite with the full factory. See [tokenshore/factory](https://github.com/tokenshore/factory) for how
-the parts fit together.
+brat stands on its own: nothing here requires any other project. It is maintained in the [tokenshore](https://github.com/tokenshore) organization alongside other tools for building software with AI agents.
 
 ## License
 
