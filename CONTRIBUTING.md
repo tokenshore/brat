@@ -30,7 +30,7 @@ This project adheres to a [Code of Conduct](CODE_OF_CONDUCT.md). By participatin
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/neul-labs/brat.git
+   git clone https://github.com/tokenshore/brat.git
    cd brat
    ```
 
@@ -218,8 +218,8 @@ brat/
 
 ## Questions?
 
-- Open a [Discussion](https://github.com/neul-labs/brat/discussions) for questions
-- Check existing [Issues](https://github.com/neul-labs/brat/issues) for known problems
+- Open a [Discussion](https://github.com/tokenshore/brat/discussions) for questions
+- Check existing [Issues](https://github.com/tokenshore/brat/issues) for known problems
 - Read the [Documentation](docs/) for architecture details
 
 ## License

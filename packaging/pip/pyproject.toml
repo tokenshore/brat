@@ -34,9 +34,9 @@ brat = "brat_cli:main"
 
 [project.urls]
 Homepage = "https://brat.neullabs.com"
-Repository = "https://github.com/neul-labs/brat.git"
+Repository = "https://github.com/tokenshore/brat.git"
 Documentation = "https://docs.neullabs.com/brat"
-Issues = "https://github.com/neul-labs/brat/issues"
+Issues = "https://github.com/tokenshore/brat/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]

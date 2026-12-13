@@ -26,7 +26,7 @@ Grite CLI auto-spawns `grited` on first command:
 - Use `--no-daemon` to force local execution
 - Use `grite daemon start --idle-timeout <secs>` for custom timeout
 
-See [Grite daemon documentation](https://github.com/neul-labs/grite/blob/main/docs/daemon.md) for details.
+See [Grite daemon documentation](https://github.com/tokenshore/grite/blob/main/docs/daemon.md) for details.
 
 ---
 

@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $packageName = 'brat'
 $version = '0.1.0'
-$url64 = "https://github.com/neul-labs/brat/releases/download/v$version/brat-windows-x86_64.zip"
+$url64 = "https://github.com/tokenshore/brat/releases/download/v$version/brat-windows-x86_64.zip"
 $checksum64 = 'PLACEHOLDER_SHA256'
 
 $toolsDir = "$(Split-Path -Parent $MyInvocation.MyCommand.Definition)"

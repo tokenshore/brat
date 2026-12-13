@@ -7,9 +7,9 @@
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.75%2B-orange.svg)](https://www.rust-lang.org/)
 
-Brat is a multi-agent harness that coordinates AI coding tools (Claude Code, Aider, Codex, and more) working in parallel on your codebase. Built on [Gritee](https://github.com/neul-labs/grite), an append-only event log, Brat ensures that even if agents crash, your coordination state is always recoverable and auditable.
+Brat is a multi-agent harness that coordinates AI coding tools (Claude Code, Aider, Codex, and more) working in parallel on your codebase. Built on [Grite](https://github.com/tokenshore/grite), an append-only event log, Brat ensures that even if agents crash, your coordination state is always recoverable and auditable.
 
-**[Site](https://brat.neullabs.com) · [Docs](https://docs.neullabs.com/brat) · [Repository](https://github.com/neul-labs/brat)**
+**[Site](https://brat.neullabs.com) · [Docs](https://docs.neullabs.com/brat) · [Repository](https://github.com/tokenshore/brat)**
 
 ---
 
@@ -17,7 +17,7 @@ Brat is a multi-agent harness that coordinates AI coding tools (Claude Code, Aid
 
 ```bash
 # Clone and run the full demo with web UI
-git clone https://github.com/neul-labs/brat && cd brat
+git clone https://github.com/tokenshore/brat && cd brat
 cargo build --release
 ./scripts/mayor-demo.sh --with-ui
 ```
@@ -100,22 +100,22 @@ Brat includes a real-time web dashboard for monitoring and control:
 
 ```bash
 # One-line install
-curl -fsSL https://raw.githubusercontent.com/neul-labs/brat/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/tokenshore/brat/main/install.sh | bash
 
 # Or build from source
 cargo install --path crates/brat
 ```
 
-**Prerequisite:** Install [Gritee](https://github.com/neul-labs/grite) first:
+**Prerequisite:** Install [Grite](https://github.com/tokenshore/grite) first:
 ```bash
-cargo install --git https://github.com/neul-labs/grite grite
+cargo install --git https://github.com/tokenshore/grite grite
 ```
 
 ### 2. Initialize Your Repo
 
 ```bash
 cd your-project
-grite init     # Initialize Gritee substrate
+grite init     # Initialize Grite substrate
 brat init      # Initialize Brat harness
 ```
 
@@ -244,7 +244,7 @@ We believe in honest positioning:
 │  │ Mayor  │ │ Witness │ │ Refinery │ │ Deacon │            │
 │  └────────┘ └─────────┘ └──────────┘ └────────┘            │
 ├─────────────────────────────────────────────────────────────┤
-│                  Gritee Substrate Layer                       │
+│                  Grite Substrate Layer                        │
 │  Events • Issues • Labels • Comments • Locks • Sync         │
 ├─────────────────────────────────────────────────────────────┤
 │                    AI Engine Adapters                        │
@@ -317,13 +317,18 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ```bash
 # Development setup
-git clone https://github.com/neul-labs/brat
+git clone https://github.com/tokenshore/brat
 cd brat
 cargo build
 cargo test
 ```
 
 ---
+
+## Part of the tokenshore software factory
+
+brat is the lightweight way in: parallel agents on one repository, sharing grite with the full factory. See [tokenshore/factory](https://github.com/tokenshore/factory) for how
+the parts fit together.
 
 ## License
 
@@ -337,15 +342,15 @@ Brat is part of the Neul Labs orchestration toolchain:
 
 | Project | Description |
 |---------|-------------|
-| [ringlet](https://github.com/neul-labs/ringlet) | One CLI to rule all your coding agents. |
+| [ringlet](https://github.com/tokenshore/ringlet) | One CLI to rule all your coding agents. |
 | [fastworker](https://github.com/neul-labs/fastworker) | Background tasks in Python with zero infrastructure — no Redis, no RabbitMQ. |
 | [m9m](https://github.com/neul-labs/m9m) | The n8n alternative without the bugs — one Go binary. |
-| [conductor](https://github.com/neul-labs/conductor) | Multi-agent CLI orchestrator for AI coding agents. |
+| [conductor](https://github.com/tokenshore/conductor) | Multi-agent CLI orchestrator for AI coding agents. |
 
 Learn more at [neullabs.com](https://www.neullabs.com).
 
 ---
 
 <p align="center">
-  <b>Brat</b> is built on <a href="https://github.com/neul-labs/grite">Gritee</a> - the append-only substrate for deterministic collaboration.
+  <b>Brat</b> is built on <a href="https://github.com/tokenshore/grite">Grite</a> - the append-only substrate for deterministic collaboration.
 </p>

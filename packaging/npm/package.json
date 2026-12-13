@@ -16,11 +16,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/neul-labs/brat.git"
+    "url": "https://github.com/tokenshore/brat.git"
   },
   "homepage": "https://brat.neullabs.com",
   "bugs": {
-    "url": "https://github.com/neul-labs/brat/issues"
+    "url": "https://github.com/tokenshore/brat/issues"
   },
   "bin": {
     "brat": "bin/brat"
