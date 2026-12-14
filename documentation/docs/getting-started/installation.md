@@ -9,10 +9,10 @@ This guide covers installing Brat and its dependencies.
 
 ## Install Grite
 
-Brat is built on [Grite](https://github.com/neul-labs/grite), an append-only event log. Install Grite first:
+Brat is built on [Grite](https://github.com/tokenshore/grite), an append-only event log. Install Grite first:
 
 ```bash
-cargo install --git https://github.com/neul-labs/grite grite
+cargo install --git https://github.com/tokenshore/grite grite
 ```
 
 Verify the installation:
@@ -26,7 +26,7 @@ grite --version
 ### Option 1: One-Line Install (Recommended)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/neul-labs/brat/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/tokenshore/brat/main/install.sh | bash
 ```
 
 ### Option 2: From Source
@@ -34,7 +34,7 @@ curl -fsSL https://raw.githubusercontent.com/neul-labs/brat/main/install.sh | ba
 Clone and build:
 
 ```bash
-git clone https://github.com/neul-labs/brat
+git clone https://github.com/tokenshore/brat
 cd brat
 cargo install --path crates/brat
 ```

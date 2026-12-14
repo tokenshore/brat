@@ -2,7 +2,7 @@
 
 **Orchestrate autonomous AI coding agents with crash-safe, deterministic state management.**
 
-Brat is a multi-agent harness that coordinates AI coding tools (Claude Code, Aider, Codex, and more) working in parallel on your codebase. Built on [Grite](https://github.com/neul-labs/grite), an append-only event log, Brat ensures that even if agents crash, your coordination state is always recoverable and auditable.
+Brat is a multi-agent harness that coordinates AI coding tools (Claude Code, Aider, Codex, and more) working in parallel on your codebase. Built on [Grite](https://github.com/tokenshore/grite), an append-only event log, Brat ensures that even if agents crash, your coordination state is always recoverable and auditable.
 
 ---
 

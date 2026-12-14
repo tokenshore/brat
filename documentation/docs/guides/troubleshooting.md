@@ -253,7 +253,7 @@ If you encounter a bug:
    brat status --json > status.json
    ```
 
-2. Report at [github.com/neul-labs/brat/issues](https://github.com/neul-labs/brat/issues)
+2. Report at [github.com/tokenshore/brat/issues](https://github.com/tokenshore/brat/issues)
 
 Include:
 

@@ -19,7 +19,7 @@ updated_at: 2026-05-04T09:26:44.690452+00:00
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.75%2B-orange.svg)](https://www.rust-lang.org/)
 
-Brat is a multi-agent harness that coordinates AI coding tools (Claude Code, Aider, Codex, and more) working in parallel on your codebase. Built on [Gritee](https://github.com/neul-labs/grite), an append-only event log, Brat ensures that even if agents crash, your coordination state is always recoverable and auditable.
+Brat is a multi-agent harness that coordinates AI coding tools (Claude Code, Aider, Codex, and more) working in parallel on your codebase. Built on [Gritee](https://github.com/tokenshore/grite), an append-only event log, Brat ensures that even if agents crash, your coordination state is always recoverable and auditable.
 
 ---
 
@@ -27,7 +27,7 @@ Brat is a multi-agent harness that coordinates AI coding tools (Claude Code, Aid
 
 ```bash
 # Clone and run the full demo with web UI
-git clone https://github.com/neul-labs/brat && cd brat
+git clone https://github.com/tokenshore/brat && cd brat
 cargo build --release
 ./scripts/mayor-demo.sh --with-ui
 ```
@@ -110,15 +110,15 @@ Brat includes a real-time web dashboard for monitoring and control:
 
 ```bash
 # One-line install
-curl -fsSL https://raw.githubusercontent.com/neul-labs/brat/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/tokenshore/brat/main/install.sh | bash
 
 # Or build from source
 cargo install --path crates/brat
 ```
 
-**Prerequisite:** Install [Gritee](https://github.com/neul-labs/grite) first:
+**Prerequisite:** Install [Gritee](https://github.com/tokenshore/grite) first:
 ```bash
-cargo install --git https://github.com/neul-labs/grite grite
+cargo install --git https://github.com/tokenshore/grite grite
 ```
 
 ### 2. Initialize Your Repo
@@ -327,7 +327,7 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ```bash
 # Development setup
-git clone https://github.com/neul-labs/brat
+git clone https://github.com/tokenshore/brat
 cd brat
 cargo build
 cargo test
@@ -342,7 +342,7 @@ MIT License - see [LICENSE](LICENSE) for details.
 ---
 
 <p align="center">
-  <b>Brat</b> is built on <a href="https://github.com/neul-labs/grite">Gritee</a> - the append-only substrate for deterministic collaboration.
+  <b>Brat</b> is built on <a href="https://github.com/tokenshore/grite">Gritee</a> - the append-only substrate for deterministic collaboration.
 </p>
 
 

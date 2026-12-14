@@ -43,7 +43,7 @@ Supported engines include Claude Code, Aider, Codex, OpenCode, Continue, and Gem
 
 ### 2. Grite Substrate
 
-[Grite](https://github.com/neul-labs/grite) provides the persistence layer:
+[Grite](https://github.com/tokenshore/grite) provides the persistence layer:
 
 - **Write-Ahead Log (WAL)** - Append-only event storage in `refs/grite/wal`
 - **Issues** - Track convoys and tasks

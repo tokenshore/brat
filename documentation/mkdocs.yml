@@ -1,8 +1,8 @@
 site_name: Brat Documentation
 site_description: Multi-agent orchestration harness for AI coding agents
 site_url: https://docs.neullabs.com/brat/
-repo_url: https://github.com/neul-labs/brat
-repo_name: neul-labs/brat
+repo_url: https://github.com/tokenshore/brat
+repo_name: tokenshore/brat
 edit_uri: edit/main/documentation/docs/
 
 theme:
@@ -60,7 +60,7 @@ theme:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/neul-labs/brat
+      link: https://github.com/tokenshore/brat
   generator: false
 
 plugins:

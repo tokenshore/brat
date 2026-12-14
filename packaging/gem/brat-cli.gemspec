@@ -6,13 +6,13 @@ Gem::Specification.new do |spec|
 
   spec.summary       = "Multi-agent coding orchestrator CLI"
   spec.description   = "Brat is a CLI tool for orchestrating multiple AI coding agents including Claude Code, Codex, Aider, and more."
-  spec.homepage      = "https://github.com/neul-labs/brat"
+  spec.homepage      = "https://github.com/tokenshore/brat"
   spec.license       = "MIT OR Apache-2.0"
   spec.required_ruby_version = ">= 2.7.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "https://github.com/neul-labs/brat"
-  spec.metadata["changelog_uri"] = "https://github.com/neul-labs/brat/releases"
+  spec.metadata["source_code_uri"] = "https://github.com/tokenshore/brat"
+  spec.metadata["changelog_uri"] = "https://github.com/tokenshore/brat/releases"
 
   spec.files         = Dir["lib/**/*", "exe/*", "LICENSE*", "README.md"]
   spec.bindir        = "exe"
