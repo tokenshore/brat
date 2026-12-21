@@ -12,6 +12,7 @@ Thank you for your interest in contributing to Brat! This document provides guid
 - [Coding Standards](#coding-standards)
 - [Testing](#testing)
 - [Documentation](#documentation)
+- [Releasing](#releasing)
 
 ## Code of Conduct
 
@@ -201,6 +202,12 @@ fn create_convoy_with_empty_title_fails() {
 - Add doc comments to public Rust APIs
 - Update `docs/` for architectural changes
 - Include code examples where helpful
+
+## Releasing
+
+1. Move the `## [Unreleased]` entries in `CHANGELOG.md` into a new `## [X.Y.Z] - YYYY-MM-DD` section and update the links at the bottom.
+2. Bump the workspace version in `Cargo.toml` and merge to `main`.
+3. The release workflow sees the new version, builds the binaries and packages, and creates the `vX.Y.Z` tag and GitHub Release with that changelog section as its notes. If the section is missing, the release job fails and no release is created.
 
 ## Project Structure
 
