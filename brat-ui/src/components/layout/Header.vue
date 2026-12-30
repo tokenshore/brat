@@ -1,22 +1,29 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watch } from 'vue';
+import { usePolling } from '../../composables/usePolling';
 import { useRepoStore } from '../../stores/repo';
 import bratApi from '../../api/brat';
-import type { MayorStatus } from '../../types/brat';
+import type { MetaStatus } from '../../types/brat';
 
 const repoStore = useRepoStore();
 const showRepoModal = ref(false);
 const newRepoPath = ref('');
-const mayorStatus = ref<MayorStatus | null>(null);
+const metaStatus = ref<MetaStatus | null>(null);
 
 const activeRepo = computed(() => repoStore.activeRepo);
 
-async function fetchMayorStatus() {
-  if (!repoStore.activeRepoId) return;
+async function fetchMetaStatus() {
+  const repoId = repoStore.activeRepoId;
+  if (!repoId) return;
+
+  let status: MetaStatus | null = null;
   try {
-    mayorStatus.value = await bratApi.getMayorStatus(repoStore.activeRepoId);
+    status = await bratApi.getMetaStatus(repoId);
   } catch {
-    mayorStatus.value = null;
+    // The indicator stays inactive when status is unavailable.
+  }
+  if (repoStore.activeRepoId === repoId) {
+    metaStatus.value = status;
   }
 }
 
@@ -31,11 +38,11 @@ async function addRepo() {
   }
 }
 
-onMounted(() => {
-  fetchMayorStatus();
-  // Poll mayor status every 10 seconds
-  setInterval(fetchMayorStatus, 10000);
-});
+usePolling(fetchMetaStatus, { interval: 10000, immediate: false });
+watch(() => repoStore.activeRepoId, () => {
+  metaStatus.value = null;
+  fetchMetaStatus();
+}, { immediate: true });
 </script>
 
 <template>
@@ -69,18 +76,18 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- Right: Mayor Status & Actions -->
+    <!-- Right: Meta Status & Actions -->
     <div class="flex items-center gap-4">
-      <!-- Mayor Status -->
+      <!-- Meta Status -->
       <div class="flex items-center gap-2">
         <span
           :class="[
             'w-2 h-2 rounded-full',
-            mayorStatus?.active ? 'bg-green-500' : 'bg-gray-400'
+            metaStatus?.active ? 'bg-green-500' : 'bg-gray-400'
           ]"
         ></span>
         <span class="text-sm text-gray-600">
-          Mayor: {{ mayorStatus?.active ? 'Active' : 'Inactive' }}
+          Meta: {{ metaStatus?.active ? 'Active' : 'Inactive' }}
         </span>
       </div>
 
