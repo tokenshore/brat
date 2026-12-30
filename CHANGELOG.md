@@ -18,4 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The repository moved to github.com/tokenshore/brat (#1).
 - License metadata is MIT throughout.
 
+### Fixed
+- Restored the web dashboard build and made the header show the Meta status of the currently selected repository.
+
 [Unreleased]: https://github.com/tokenshore/brat/commits/main
