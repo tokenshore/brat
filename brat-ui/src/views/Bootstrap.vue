@@ -14,7 +14,6 @@ const loading = ref(false);
 const error = ref<string | null>(null);
 
 const hasRepo = computed(() => !!repoStore.activeRepoId);
-const isComplete = computed(() => result.value !== null && !running.value);
 const scoreColor = computed(() => {
   if (!result.value) return 'gray';
   if (result.value.score === 100) return 'green';
@@ -60,12 +59,13 @@ async function runBootstrap() {
 }
 
 function severityColor(sev: string): string {
+  const low = 'bg-gray-100 text-gray-800';
   const map: Record<string, string> = {
-    low: 'bg-gray-100 text-gray-800',
+    low,
     medium: 'bg-amber-100 text-amber-800',
     high: 'bg-red-100 text-red-800',
   };
-  return map[sev] || map.low;
+  return map[sev] ?? low;
 }
 
 function kindLabel(kind: string): string {

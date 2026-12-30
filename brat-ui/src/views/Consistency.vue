@@ -44,12 +44,13 @@ function scoreTextColor(score: number): string {
 }
 
 function severityColor(sev: string): string {
+  const low = 'bg-gray-100 text-gray-800';
   const map: Record<string, string> = {
-    low: 'bg-gray-100 text-gray-800',
+    low,
     medium: 'bg-amber-100 text-amber-800',
     high: 'bg-red-100 text-red-800',
   };
-  return map[sev] || map.low;
+  return map[sev] ?? low;
 }
 
 function kindLabel(kind: string): string {
