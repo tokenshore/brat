@@ -13,7 +13,7 @@
 
 use serde::Deserialize;
 
-use super::helpers::TestRepo;
+use super::helpers::{skip_without_gritee, TestRepo};
 
 /// Response data for convoy create.
 #[derive(Debug, Deserialize)]
@@ -43,15 +43,14 @@ struct RebuildData {
 
 #[test]
 fn test_doctor_rebuild_recovers_state() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Create some state
-    let convoy: ConvoyCreateData = repo.brat_json(&[
-        "convoy",
-        "create",
-        "--title",
-        "Doctor recovery test",
-    ]);
+    let convoy: ConvoyCreateData =
+        repo.brat_json(&["convoy", "create", "--title", "Doctor recovery test"]);
     println!("Created convoy: {}", convoy.convoy_id);
 
     let task: TaskCreateData = repo.brat_json(&[
@@ -109,15 +108,14 @@ fn test_doctor_rebuild_recovers_state() {
 
 #[test]
 fn test_doctor_rebuild_is_idempotent() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Create some state
-    let convoy: ConvoyCreateData = repo.brat_json(&[
-        "convoy",
-        "create",
-        "--title",
-        "Idempotent rebuild test",
-    ]);
+    let convoy: ConvoyCreateData =
+        repo.brat_json(&["convoy", "create", "--title", "Idempotent rebuild test"]);
 
     // Run rebuild twice
     let _rebuild1: RebuildData = repo.brat_json(&["doctor", "--rebuild"]);
@@ -143,15 +141,13 @@ fn test_doctor_rebuild_is_idempotent() {
 
 #[test]
 fn test_doctor_check_before_rebuild() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Create state
-    repo.brat_json::<ConvoyCreateData>(&[
-        "convoy",
-        "create",
-        "--title",
-        "Check before rebuild",
-    ]);
+    repo.brat_json::<ConvoyCreateData>(&["convoy", "create", "--title", "Check before rebuild"]);
 
     // Run doctor --check (read-only)
     let check_output = repo.brat_expect(&["doctor", "--check"]);
@@ -177,6 +173,9 @@ fn test_doctor_check_before_rebuild() {
 
 #[test]
 fn test_doctor_default_mode() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Run doctor with no flags (should default to check)
@@ -185,7 +184,9 @@ fn test_doctor_default_mode() {
 
     // Should perform health checks
     assert!(
-        stdout.contains("Health Check") || stdout.contains("git_repository") || stdout.contains("healthy"),
+        stdout.contains("Health Check")
+            || stdout.contains("git_repository")
+            || stdout.contains("healthy"),
         "doctor without flags should run health checks"
     );
 

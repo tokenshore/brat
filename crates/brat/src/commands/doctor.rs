@@ -69,19 +69,16 @@ pub fn run(cli: &Cli, args: &DoctorArgs) -> Result<(), BratError> {
 fn run_check(cli: &Cli) -> Result<(), BratError> {
     let ctx = BratContext::resolve(cli)?;
 
-    let mut checks = Vec::new();
-
-    // Check 1: Git repository
-    checks.push(check_git_repo(&ctx));
-
-    // Check 2: Grite initialized
-    checks.push(check_gritee_initialized(&ctx));
-
-    // Check 3: Brat initialized
-    checks.push(check_brat_initialized(&ctx));
-
-    // Check 4: Config valid
-    checks.push(check_config_valid(&ctx));
+    let mut checks = vec![
+        // Check 1: Git repository
+        check_git_repo(&ctx),
+        // Check 2: Grite initialized
+        check_gritee_initialized(&ctx),
+        // Check 3: Brat initialized
+        check_brat_initialized(&ctx),
+        // Check 4: Config valid
+        check_config_valid(&ctx),
+    ];
 
     // Check 5: Worktree root exists (only if brat is initialized)
     if ctx.config.is_some() {
@@ -94,9 +91,18 @@ fn run_check(cli: &Cli) -> Result<(), BratError> {
     }
 
     // Calculate totals
-    let passed = checks.iter().filter(|c| c.status == CheckStatus::Pass).count();
-    let failed = checks.iter().filter(|c| c.status == CheckStatus::Fail).count();
-    let warnings = checks.iter().filter(|c| c.status == CheckStatus::Warn).count();
+    let passed = checks
+        .iter()
+        .filter(|c| c.status == CheckStatus::Pass)
+        .count();
+    let failed = checks
+        .iter()
+        .filter(|c| c.status == CheckStatus::Fail)
+        .count();
+    let warnings = checks
+        .iter()
+        .filter(|c| c.status == CheckStatus::Warn)
+        .count();
 
     let overall_status = if failed > 0 {
         "unhealthy"

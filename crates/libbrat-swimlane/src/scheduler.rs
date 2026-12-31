@@ -1,6 +1,5 @@
 //! Swimlane scheduler for assigning architecture components to lanes.
 
-use std::collections::HashMap;
 use std::path::PathBuf;
 
 use libbrat_config::SwimlanesConfig;
@@ -41,12 +40,7 @@ impl SwimlaneScheduler {
             let lane_id = format!("{}-{}", team, i);
             let worktree = worktree_root.join(&lane_id);
 
-            lanes.push(Swimlane::new(
-                lane_id,
-                team.clone(),
-                engine,
-                worktree,
-            ));
+            lanes.push(Swimlane::new(lane_id, team.clone(), engine, worktree));
         }
 
         info!(lane_count = lanes.len(), "swimlane scheduler created");
@@ -60,7 +54,7 @@ impl SwimlaneScheduler {
         component: String,
         file_paths: Vec<String>,
     ) -> Result<ScheduleResult, SwimlaneError> {
-        let paths: Vec<PathBuf> = file_paths.iter().map(|p| PathBuf::from(p)).collect();
+        let paths: Vec<PathBuf> = file_paths.iter().map(PathBuf::from).collect();
 
         // Find the best lane: least busy, can accept paths
         let best = self
@@ -101,10 +95,7 @@ impl SwimlaneScheduler {
     }
 
     /// Release a lane after task completion.
-    pub fn release_lane(
-        &mut self,
-        lane_id: &str,
-    ) -> Result<(), SwimlaneError> {
+    pub fn release_lane(&mut self, lane_id: &str) -> Result<(), SwimlaneError> {
         if let Some(lane) = self.lanes.iter_mut().find(|l| l.lane_id == lane_id) {
             lane.active_task = None;
 

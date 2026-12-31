@@ -44,7 +44,10 @@ impl EventEmitter {
             debug!("Event emitter disabled, daemon not running");
         }
 
-        Self { daemon_url, enabled }
+        Self {
+            daemon_url,
+            enabled,
+        }
     }
 
     /// Create a disabled event emitter (for testing or when daemon is not needed).
@@ -68,7 +71,11 @@ impl EventEmitter {
             Err(_) => return false,
         };
 
-        client.get(&url).send().map(|r| r.status().is_success()).unwrap_or(false)
+        client
+            .get(&url)
+            .send()
+            .map(|r| r.status().is_success())
+            .unwrap_or(false)
     }
 
     /// Emit a task updated event.
@@ -173,11 +180,7 @@ impl EventEmitter {
             }
         };
 
-        match client
-            .post(&self.daemon_url)
-            .json(event)
-            .send()
-        {
+        match client.post(&self.daemon_url).json(event).send() {
             Ok(response) => {
                 if !response.status().is_success() {
                     warn!("Event broadcast failed with status: {}", response.status());

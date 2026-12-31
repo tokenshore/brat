@@ -27,6 +27,7 @@ impl DependencyType {
     }
 
     /// Parse from string.
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(s: &str) -> Option<Self> {
         match s {
             "blocks" => Some(DependencyType::Blocks),
@@ -150,7 +151,9 @@ pub struct GriteeIssueSummary {
 /// Convoy status.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum ConvoyStatus {
+    #[default]
     Active,
     Paused,
     Complete,
@@ -190,16 +193,12 @@ impl ConvoyStatus {
     }
 }
 
-impl Default for ConvoyStatus {
-    fn default() -> Self {
-        ConvoyStatus::Active
-    }
-}
-
 /// Task status.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum TaskStatus {
+    #[default]
     Queued,
     Running,
     Blocked,
@@ -247,17 +246,13 @@ impl TaskStatus {
     }
 }
 
-impl Default for TaskStatus {
-    fn default() -> Self {
-        TaskStatus::Queued
-    }
-}
-
 /// Session lifecycle status.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum SessionStatus {
     /// Session created, not yet ready.
+    #[default]
     Spawned,
     /// Engine healthy, initial prompt delivered.
     Ready,
@@ -305,17 +300,13 @@ impl SessionStatus {
     }
 }
 
-impl Default for SessionStatus {
-    fn default() -> Self {
-        SessionStatus::Spawned
-    }
-}
-
 /// Session type: polecat (isolated worktree) or crew (shared).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum SessionType {
     /// Isolated worktree session managed by the Witness role.
+    #[default]
     Polecat,
     /// Shared session for user-driven work.
     Crew,
@@ -348,18 +339,13 @@ impl SessionType {
     }
 
     /// Parse from string (for comment parsing).
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(s: &str) -> Option<Self> {
         match s {
             "polecat" => Some(SessionType::Polecat),
             "crew" => Some(SessionType::Crew),
             _ => None,
         }
-    }
-}
-
-impl Default for SessionType {
-    fn default() -> Self {
-        SessionType::Polecat
     }
 }
 
@@ -372,6 +358,7 @@ impl std::fmt::Display for SessionType {
 /// Actor role for the session.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum SessionRole {
     /// Strategic planner (readonly).
     Mayor,
@@ -382,6 +369,7 @@ pub enum SessionRole {
     /// Background janitor for reconciliation and cleanup.
     Deacon,
     /// Human user.
+    #[default]
     User,
 }
 
@@ -398,6 +386,7 @@ impl SessionRole {
     }
 
     /// Parse from string.
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(s: &str) -> Option<Self> {
         match s {
             "mayor" => Some(SessionRole::Mayor),
@@ -407,12 +396,6 @@ impl SessionRole {
             "user" => Some(SessionRole::User),
             _ => None,
         }
-    }
-}
-
-impl Default for SessionRole {
-    fn default() -> Self {
-        SessionRole::User
     }
 }
 
@@ -632,7 +615,8 @@ mod tests {
             gritee_issue_id: "issue-123".to_string(),
             convoy_id: "c-20250117-test".to_string(),
             title: "Test task".to_string(),
-            body: "Some description\n\nPaths: src/main.rs, src/lib.rs, tests/\n\nMore text".to_string(),
+            body: "Some description\n\nPaths: src/main.rs, src/lib.rs, tests/\n\nMore text"
+                .to_string(),
             status: TaskStatus::Queued,
         };
 

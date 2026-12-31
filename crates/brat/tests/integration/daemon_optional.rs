@@ -13,7 +13,7 @@
 
 use serde::Deserialize;
 
-use super::helpers::TestRepo;
+use super::helpers::{skip_without_gritee, TestRepo};
 
 /// Response data for convoy create.
 #[derive(Debug, Deserialize)]
@@ -52,12 +52,19 @@ struct RebuildData {
 
 #[test]
 fn test_daemon_optional_basic_operations() {
+    if skip_without_gritee() {
+        return;
+    }
     // TestRepo::new() already uses --no-daemon --no-tmux
     let repo = TestRepo::new();
 
     // Create convoy
-    let convoy: ConvoyCreateData = repo.brat_json(&["convoy", "create", "--title", "No daemon test"]);
-    assert!(!convoy.convoy_id.is_empty(), "convoy_id should not be empty");
+    let convoy: ConvoyCreateData =
+        repo.brat_json(&["convoy", "create", "--title", "No daemon test"]);
+    assert!(
+        !convoy.convoy_id.is_empty(),
+        "convoy_id should not be empty"
+    );
     assert_eq!(convoy.title, "No daemon test");
     assert_eq!(convoy.status, "active");
     println!("Created convoy: {}", convoy.convoy_id);
@@ -78,13 +85,8 @@ fn test_daemon_optional_basic_operations() {
     println!("Created task: {}", task.task_id);
 
     // Update task status
-    let update: TaskUpdateData = repo.brat_json(&[
-        "task",
-        "update",
-        &task.task_id,
-        "--status",
-        "running",
-    ]);
+    let update: TaskUpdateData =
+        repo.brat_json(&["task", "update", &task.task_id, "--status", "running"]);
     assert_eq!(update.task_id, task.task_id);
     assert_eq!(update.status, "running");
     println!("Updated task status to: {}", update.status);
@@ -104,10 +106,14 @@ fn test_daemon_optional_basic_operations() {
 
 #[test]
 fn test_daemon_optional_task_transitions() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Create convoy and task
-    let convoy: ConvoyCreateData = repo.brat_json(&["convoy", "create", "--title", "Transition test"]);
+    let convoy: ConvoyCreateData =
+        repo.brat_json(&["convoy", "create", "--title", "Transition test"]);
     let task: TaskCreateData = repo.brat_json(&[
         "task",
         "create",
@@ -119,23 +125,13 @@ fn test_daemon_optional_task_transitions() {
 
     // Test valid state transitions
     // queued -> running
-    let update: TaskUpdateData = repo.brat_json(&[
-        "task",
-        "update",
-        &task.task_id,
-        "--status",
-        "running",
-    ]);
+    let update: TaskUpdateData =
+        repo.brat_json(&["task", "update", &task.task_id, "--status", "running"]);
     assert_eq!(update.status, "running");
 
     // running -> needs-review
-    let update: TaskUpdateData = repo.brat_json(&[
-        "task",
-        "update",
-        &task.task_id,
-        "--status",
-        "needs-review",
-    ]);
+    let update: TaskUpdateData =
+        repo.brat_json(&["task", "update", &task.task_id, "--status", "needs-review"]);
     // Status is returned as "needsreview" (no hyphen) due to Debug formatting
     assert!(
         update.status == "needsreview" || update.status == "needs-review",
@@ -160,6 +156,9 @@ fn test_daemon_optional_task_transitions() {
 
 #[test]
 fn test_doctor_check_without_daemon() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Doctor check should work without daemon

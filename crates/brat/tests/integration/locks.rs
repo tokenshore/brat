@@ -10,7 +10,7 @@
 
 use serde::Deserialize;
 
-use super::helpers::TestRepo;
+use super::helpers::{skip_without_gritee, TestRepo};
 
 /// Response data for lock status.
 #[derive(Debug, Deserialize)]
@@ -42,6 +42,9 @@ struct LockConflict {
 
 #[test]
 fn test_lock_status_no_locks() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Should show no locks
@@ -61,10 +64,20 @@ fn test_lock_status_no_locks() {
 
 #[test]
 fn test_gritee_lock_acquire_release() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Acquire a lock using gritee directly
-    let acquire_output = repo.gritee(&["lock", "acquire", "--resource", "path:src/main.rs", "--ttl", "60000"]);
+    let acquire_output = repo.gritee(&[
+        "lock",
+        "acquire",
+        "--resource",
+        "path:src/main.rs",
+        "--ttl",
+        "60000",
+    ]);
 
     // Check if gritee supports locks (may not be implemented yet)
     if !acquire_output.status.success() {
@@ -74,7 +87,8 @@ fn test_gritee_lock_acquire_release() {
             return;
         }
         // Try with alternative syntax
-        let acquire_output = repo.gritee(&["lock", "acquire", "path:src/main.rs", "--ttl", "60000"]);
+        let acquire_output =
+            repo.gritee(&["lock", "acquire", "path:src/main.rs", "--ttl", "60000"]);
         if !acquire_output.status.success() {
             println!("Skipping lock test - gritee lock acquire failed");
             return;
@@ -102,6 +116,9 @@ fn test_gritee_lock_acquire_release() {
 
 #[test]
 fn test_lock_policy_in_config() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Read current config
@@ -117,10 +134,7 @@ fn test_lock_policy_in_config() {
     let new_config = if config.contains("[locks]") {
         config.replace("policy = \"warn\"", "policy = \"require\"")
     } else {
-        format!(
-            "{}\n\n[locks]\npolicy = \"require\"\n",
-            config
-        )
+        format!("{}\n\n[locks]\npolicy = \"require\"\n", config)
     };
     repo.write_config(&new_config);
 
@@ -137,6 +151,9 @@ fn test_lock_policy_in_config() {
 
 #[test]
 fn test_lock_status_json_format() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Get lock status in JSON format
@@ -151,11 +168,14 @@ fn test_lock_status_json_format() {
     let stdout = String::from_utf8_lossy(&output.stdout);
 
     // Parse JSON response
-    let json: serde_json::Value = serde_json::from_str(&stdout)
-        .expect("lock status should return valid JSON");
+    let json: serde_json::Value =
+        serde_json::from_str(&stdout).expect("lock status should return valid JSON");
 
     // Check envelope structure
-    assert!(json.get("schema_version").is_some(), "should have schema_version");
+    assert!(
+        json.get("schema_version").is_some(),
+        "should have schema_version"
+    );
     assert!(json.get("ok").is_some(), "should have ok field");
 
     if let Some(ok) = json.get("ok").and_then(|v| v.as_bool()) {

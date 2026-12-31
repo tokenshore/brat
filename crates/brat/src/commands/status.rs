@@ -58,7 +58,7 @@ pub struct ConvoyStatus {
 }
 
 /// Task counts by status.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Default)]
 pub struct TaskCounts {
     pub queued: u32,
     pub running: u32,
@@ -68,33 +68,11 @@ pub struct TaskCounts {
     pub dropped: u32,
 }
 
-impl Default for TaskCounts {
-    fn default() -> Self {
-        Self {
-            queued: 0,
-            running: 0,
-            blocked: 0,
-            needs_review: 0,
-            merged: 0,
-            dropped: 0,
-        }
-    }
-}
-
 /// Task summary across all convoys.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Default)]
 pub struct TaskSummary {
     pub total: u32,
     pub by_status: TaskCounts,
-}
-
-impl Default for TaskSummary {
-    fn default() -> Self {
-        Self {
-            total: 0,
-            by_status: TaskCounts::default(),
-        }
-    }
 }
 
 /// Session status.
@@ -110,23 +88,12 @@ pub struct SessionStatus {
 }
 
 /// Merge queue status.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Default)]
 pub struct MergeQueueStatus {
     pub queued: u32,
     pub running: u32,
     pub failed: u32,
     pub succeeded: u32,
-}
-
-impl Default for MergeQueueStatus {
-    fn default() -> Self {
-        Self {
-            queued: 0,
-            running: 0,
-            failed: 0,
-            succeeded: 0,
-        }
-    }
 }
 
 /// Lock status.
@@ -242,9 +209,7 @@ fn build_status(cli: &Cli, args: &StatusArgs) -> Result<StatusOutput, BratError>
     let convoy_statuses: Vec<ConvoyStatus> = convoys
         .into_iter()
         .map(|c| {
-            let task_counts = convoy_task_counts
-                .remove(&c.convoy_id)
-                .unwrap_or_default();
+            let task_counts = convoy_task_counts.remove(&c.convoy_id).unwrap_or_default();
             ConvoyStatus {
                 convoy_id: c.convoy_id,
                 title: c.title,
@@ -314,12 +279,8 @@ fn build_status(cli: &Cli, args: &StatusArgs) -> Result<StatusOutput, BratError>
 
     // Detect interventions
     let now_ms = Utc::now().timestamp_millis();
-    let interventions = detect_interventions(
-        &session_statuses,
-        &tasks,
-        &interventions_config,
-        now_ms,
-    );
+    let interventions =
+        detect_interventions(&session_statuses, &tasks, &interventions_config, now_ms);
 
     // Handle --all-repos flag
     if args.all_repos {
@@ -477,11 +438,12 @@ fn detect_interventions(
                 summary: format!("Task {} is blocked", task.task_id),
                 task_id: Some(task.task_id.clone()),
                 session_id: None,
-                cognitive_prompt:
-                    "Determine what information is missing and add it to the task.".to_string(),
-                recommended_actions: vec![
-                    format!("brat task update {} --status running", task.task_id),
-                ],
+                cognitive_prompt: "Determine what information is missing and add it to the task."
+                    .to_string(),
+                recommended_actions: vec![format!(
+                    "brat task update {} --status running",
+                    task.task_id
+                )],
             });
         }
     }

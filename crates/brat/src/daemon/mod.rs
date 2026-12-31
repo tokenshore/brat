@@ -7,4 +7,4 @@
 
 mod manager;
 
-pub use manager::{DaemonManager, DaemonStatus};
+pub use manager::DaemonManager;

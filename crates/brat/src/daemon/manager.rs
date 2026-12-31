@@ -213,9 +213,9 @@ impl DaemonManager {
 
     /// Stop the daemon gracefully.
     pub fn stop(&self) -> Result<(), BratError> {
-        let pid = self.read_pid().ok_or_else(|| {
-            BratError::Other("Daemon is not running (no PID file)".to_string())
-        })?;
+        let pid = self
+            .read_pid()
+            .ok_or_else(|| BratError::Other("Daemon is not running (no PID file)".to_string()))?;
 
         if !Self::process_exists(pid) {
             // Process already dead, clean up PID file
@@ -275,7 +275,7 @@ impl DaemonManager {
             .map_err(|e| BratError::Other(format!("Failed to open log file: {}", e)))?;
 
         let reader = BufReader::new(file);
-        let all_lines: Vec<String> = reader.lines().filter_map(|l| l.ok()).collect();
+        let all_lines: Vec<String> = reader.lines().map_while(Result::ok).collect();
 
         // Return last N lines
         let start = all_lines.len().saturating_sub(lines);

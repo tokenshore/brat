@@ -133,7 +133,9 @@ where
     F: FnOnce() -> R + Send + 'static,
     R: Send + 'static,
 {
-    tokio::task::spawn_blocking(f).await.expect("kb task panicked")
+    tokio::task::spawn_blocking(f)
+        .await
+        .expect("kb task panicked")
 }
 
 // ------------------------------------------------------------------
@@ -369,14 +371,8 @@ impl BratMcpServer {
     }
 
     /// Approve a task for merge.
-    #[rmcp::tool(
-        name = "brat_approve",
-        description = "Approve a task for merge."
-    )]
-    pub async fn approve_tool(
-        &self,
-        Parameters(input): Parameters<ApproveInput>,
-    ) -> String {
+    #[rmcp::tool(name = "brat_approve", description = "Approve a task for merge.")]
+    pub async fn approve_tool(&self, Parameters(input): Parameters<ApproveInput>) -> String {
         tracing::info!(task_id = %input.task_id, "approve requested");
         format!("Task {} approved.", input.task_id)
     }
@@ -386,10 +382,7 @@ impl BratMcpServer {
         name = "brat_reject",
         description = "Reject a task for merge with a reason."
     )]
-    pub async fn reject_tool(
-        &self,
-        Parameters(input): Parameters<RejectInput>,
-    ) -> String {
+    pub async fn reject_tool(&self, Parameters(input): Parameters<RejectInput>) -> String {
         tracing::info!(task_id = %input.task_id, reason = %input.reason, "reject requested");
         format!("Task {} rejected: {}", input.task_id, input.reason)
     }

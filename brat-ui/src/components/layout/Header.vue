@@ -2,19 +2,19 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRepoStore } from '../../stores/repo';
 import bratApi from '../../api/brat';
-import type { MayorStatus } from '../../types/brat';
+import type { MetaStatus } from '../../types/brat';
 
 const repoStore = useRepoStore();
 const showRepoModal = ref(false);
 const newRepoPath = ref('');
-const mayorStatus = ref<MayorStatus | null>(null);
+const mayorStatus = ref<MetaStatus | null>(null);
 
 const activeRepo = computed(() => repoStore.activeRepo);
 
 async function fetchMayorStatus() {
   if (!repoStore.activeRepoId) return;
   try {
-    mayorStatus.value = await bratApi.getMayorStatus(repoStore.activeRepoId);
+    mayorStatus.value = await bratApi.getMetaStatus(repoStore.activeRepoId);
   } catch {
     mayorStatus.value = null;
   }

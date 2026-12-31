@@ -8,12 +8,12 @@
 //! `zkb_lib::Zkb` is `!Sync` (contains `RefCell`/`rusqlite`). This keeps the
 //! axum state `Send + Sync`.
 
+use crate::api::state::DaemonState;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
-use crate::api::state::DaemonState;
 
 use super::status::ErrorResponse;
 
@@ -37,6 +37,7 @@ where
 pub struct KbSearchQuery {
     /// Search query string.
     pub q: String,
+    #[allow(dead_code)] // accepted in the request body, not used yet
     /// Optional note type filter.
     pub note_type: Option<String>,
 }
@@ -78,8 +79,8 @@ async fn kb_search(
     let results = run_kb(move || {
         let rt = tokio::runtime::Handle::current();
         rt.block_on(async {
-            let kb = libbrat_kb::KbService::open(&path)
-                .map_err(|e| format!("KB open failed: {}", e))?;
+            let kb =
+                libbrat_kb::KbService::open(&path).map_err(|e| format!("KB open failed: {}", e))?;
             kb.search(&q)
                 .await
                 .map_err(|e| format!("Search failed: {}", e))
@@ -89,9 +90,7 @@ async fn kb_search(
     .map_err(|e| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse {
-                error: e,
-            }),
+            Json(ErrorResponse { error: e }),
         )
     })?;
 
@@ -140,8 +139,8 @@ async fn kb_product(
     let notes = run_kb(move || {
         let rt = tokio::runtime::Handle::current();
         rt.block_on(async {
-            let kb = libbrat_kb::KbService::open(&path)
-                .map_err(|e| format!("KB open failed: {}", e))?;
+            let kb =
+                libbrat_kb::KbService::open(&path).map_err(|e| format!("KB open failed: {}", e))?;
             kb.list_product_notes()
                 .await
                 .map_err(|e| format!("List product notes failed: {}", e))
@@ -151,9 +150,7 @@ async fn kb_product(
     .map_err(|e| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse {
-                error: e,
-            }),
+            Json(ErrorResponse { error: e }),
         )
     })?;
 
@@ -200,8 +197,8 @@ async fn kb_architecture(
     let notes = run_kb(move || {
         let rt = tokio::runtime::Handle::current();
         rt.block_on(async {
-            let kb = libbrat_kb::KbService::open(&path)
-                .map_err(|e| format!("KB open failed: {}", e))?;
+            let kb =
+                libbrat_kb::KbService::open(&path).map_err(|e| format!("KB open failed: {}", e))?;
             kb.list_architecture_notes()
                 .await
                 .map_err(|e| format!("List architecture notes failed: {}", e))
@@ -211,9 +208,7 @@ async fn kb_architecture(
     .map_err(|e| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse {
-                error: e,
-            }),
+            Json(ErrorResponse { error: e }),
         )
     })?;
 
@@ -263,8 +258,8 @@ async fn kb_score(
     let check = run_kb(move || {
         let rt = tokio::runtime::Handle::current();
         rt.block_on(async {
-            let kb = libbrat_kb::KbService::open(&path)
-                .map_err(|e| format!("KB open failed: {}", e))?;
+            let kb =
+                libbrat_kb::KbService::open(&path).map_err(|e| format!("KB open failed: {}", e))?;
             kb.run_consistency_check()
                 .await
                 .map_err(|e| format!("Consistency check failed: {}", e))
@@ -274,9 +269,7 @@ async fn kb_score(
     .map_err(|e| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse {
-                error: e,
-            }),
+            Json(ErrorResponse { error: e }),
         )
     })?;
 
@@ -322,8 +315,8 @@ async fn kb_inconsistencies(
     let inconsistencies = run_kb(move || {
         let rt = tokio::runtime::Handle::current();
         rt.block_on(async {
-            let kb = libbrat_kb::KbService::open(&path)
-                .map_err(|e| format!("KB open failed: {}", e))?;
+            let kb =
+                libbrat_kb::KbService::open(&path).map_err(|e| format!("KB open failed: {}", e))?;
             kb.list_inconsistencies()
                 .await
                 .map_err(|e| format!("List inconsistencies failed: {}", e))
@@ -333,9 +326,7 @@ async fn kb_inconsistencies(
     .map_err(|e| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse {
-                error: e,
-            }),
+            Json(ErrorResponse { error: e }),
         )
     })?;
 
@@ -382,18 +373,15 @@ async fn kb_sync(
     let path = ctx.path.clone();
 
     let output = run_kb(move || {
-        let kb = libbrat_kb::KbService::open(&path)
-            .map_err(|e| format!("KB open failed: {}", e))?;
-        kb.sync_from_fs()
-            .map_err(|e| format!("Sync failed: {}", e))
+        let kb =
+            libbrat_kb::KbService::open(&path).map_err(|e| format!("KB open failed: {}", e))?;
+        kb.sync_from_fs().map_err(|e| format!("Sync failed: {}", e))
     })
     .await
     .map_err(|e| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse {
-                error: e,
-            }),
+            Json(ErrorResponse { error: e }),
         )
     })?;
 

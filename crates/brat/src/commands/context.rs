@@ -217,7 +217,10 @@ fn run_show(cli: &Cli, args: &ContextShowArgs) -> Result<(), BratError> {
         for s in &file_ctx.symbols {
             print_human(
                 cli,
-                &format!("  {} ({}) lines {}-{}", s.name, s.kind, s.line_start, s.line_end),
+                &format!(
+                    "  {} ({}) lines {}-{}",
+                    s.name, s.kind, s.line_start, s.line_end
+                ),
             );
         }
     }

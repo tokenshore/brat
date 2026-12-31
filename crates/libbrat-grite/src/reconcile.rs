@@ -15,9 +15,7 @@ use crate::GriteeError;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReconciliationAction {
     /// Session exists in both Grite and engine, states match.
-    InSync {
-        session_id: String,
-    },
+    InSync { session_id: String },
 
     /// Session exists in Grite but not in engine - mark as crashed.
     MarkCrashed {
@@ -28,9 +26,7 @@ pub enum ReconciliationAction {
 
     /// Session exists in engine but not in Grite - orphaned session.
     /// This is unusual and should be logged as a warning.
-    Orphaned {
-        session_id: String,
-    },
+    Orphaned { session_id: String },
 
     /// Session status in Grite doesn't match engine reality.
     UpdateStatus {
@@ -188,8 +184,11 @@ pub fn execute_reconciliation(
                 ..
             } => {
                 // Force update since we're reconciling
-                match gritee_client.session_update_status_with_options(session_id, *new_status, true)
-                {
+                match gritee_client.session_update_status_with_options(
+                    session_id,
+                    *new_status,
+                    true,
+                ) {
                     Ok(()) => success_count += 1,
                     Err(e) => errors.push(e),
                 }

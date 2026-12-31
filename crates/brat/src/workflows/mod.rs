@@ -11,8 +11,6 @@ mod refinery;
 mod witness;
 
 pub use error::WorkflowError;
-pub use events::EventEmitter;
-pub use locks::{LockHelper, LockPolicy};
 pub use reconcile::{ReconcileResult, ReconcileWorkflow};
 pub use refinery::{RefineryConfig, RefineryLoopResult, RefineryWorkflow};
 pub use witness::{WitnessConfig, WitnessLoopResult, WitnessWorkflow};

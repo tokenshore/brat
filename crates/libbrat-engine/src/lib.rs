@@ -55,14 +55,14 @@ pub use claude_code::ClaudeCodeEngine;
 pub use codex::CodexEngine;
 pub use continue_dev::ContinueEngine;
 pub use copilot::CopilotEngine;
-pub use gemini::GeminiEngine;
-pub use meta::MetaEngine;
-pub use meta::{infer_architecture_notes, infer_product_notes, scan_codebase};
-pub use opencode::OpenCodeEngine;
 pub use engine::{
     Engine, EngineHealth, EngineInput, SessionHandle, SpawnResult, SpawnSpec, StopMode,
     DEFAULT_HEALTH_TIMEOUT_MS, DEFAULT_SEND_TIMEOUT_MS, DEFAULT_SPAWN_RETRY,
     DEFAULT_SPAWN_TIMEOUT_MS, DEFAULT_STOP_TIMEOUT_MS, DEFAULT_TAIL_TIMEOUT_MS,
 };
 pub use error::EngineError;
+pub use gemini::GeminiEngine;
+pub use meta::MetaEngine;
+pub use meta::{infer_architecture_notes, infer_product_notes, scan_codebase};
+pub use opencode::OpenCodeEngine;
 pub use shell::ShellEngine;

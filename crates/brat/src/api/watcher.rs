@@ -22,7 +22,7 @@ pub fn spawn_kb_watchers(state: DaemonState) {
 
 async fn watcher_task(state: DaemonState) {
     // Channel from notify callback into async task
-    let (tx, mut rx) = tokio::sync::mpsc::channel::<( String, PathBuf)>(256);
+    let (tx, mut rx) = tokio::sync::mpsc::channel::<(String, PathBuf)>(256);
 
     // Clone state for the watcher thread so we don't move the original
     let state_for_thread = state.clone();
@@ -62,37 +62,35 @@ async fn watcher_task(state: DaemonState) {
                 let repos = rt.block_on(async { state_for_thread.list_repos().await });
                 for repo in repos {
                     let notes_dir = repo.path.join(".brat").join("notes");
-                    if notes_dir.exists() {
-                        if !watched.values().any(|p| p == &notes_dir) {
-                            match watcher.watch(&notes_dir, RecursiveMode::NonRecursive) {
-                                Ok(_) => {
-                                    let repo_id = repo.id.clone();
-                                    info!(
-                                        repo_id = %repo_id,
-                                        path = %notes_dir.display(),
-                                        "Watching KB notes directory"
-                                    );
-                                    watched.insert(repo_id, notes_dir);
-                                }
-                                Err(e) => {
-                                    let repo_id = repo.id.clone();
-                                    warn!(
-                                        repo_id = %repo_id,
-                                        path = %notes_dir.display(),
-                                        "Failed to watch KB notes: {}", e
-                                    );
-                                }
+                    if notes_dir.exists() && !watched.values().any(|p| p == &notes_dir) {
+                        match watcher.watch(&notes_dir, RecursiveMode::NonRecursive) {
+                            Ok(_) => {
+                                let repo_id = repo.id.clone();
+                                info!(
+                                    repo_id = %repo_id,
+                                    path = %notes_dir.display(),
+                                    "Watching KB notes directory"
+                                );
+                                watched.insert(repo_id, notes_dir);
+                            }
+                            Err(e) => {
+                                let repo_id = repo.id.clone();
+                                warn!(
+                                    repo_id = %repo_id,
+                                    path = %notes_dir.display(),
+                                    "Failed to watch KB notes: {}", e
+                                );
                             }
                         }
                     }
                 }
 
                 // Remove watches for unregistered repos
-                let active_ids: std::collections::HashSet<String> =
-                    rt.block_on(async { state_for_thread.list_repos().await })
-                        .into_iter()
-                        .map(|r| r.id.clone())
-                        .collect();
+                let active_ids: std::collections::HashSet<String> = rt
+                    .block_on(async { state_for_thread.list_repos().await })
+                    .into_iter()
+                    .map(|r| r.id.clone())
+                    .collect();
                 let to_remove: Vec<String> = watched
                     .keys()
                     .filter(|k| !active_ids.contains(*k))
@@ -116,7 +114,8 @@ async fn watcher_task(state: DaemonState) {
                                     // Find which repo this path belongs to
                                     for (repo_id, notes_dir) in &watched {
                                         if path.starts_with(notes_dir) {
-                                            let _ = tx.try_send((repo_id.clone(), notes_dir.clone()));
+                                            let _ =
+                                                tx.try_send((repo_id.clone(), notes_dir.clone()));
                                             break;
                                         }
                                     }
@@ -165,8 +164,7 @@ async fn watcher_task(state: DaemonState) {
                     let result = tokio::task::spawn_blocking(move || {
                         let kb = libbrat_kb::KbService::open(&repo_root)
                             .map_err(|e| format!("KB open failed: {}", e))?;
-                        kb.sync_from_fs()
-                            .map_err(|e| format!("Sync failed: {}", e))
+                        kb.sync_from_fs().map_err(|e| format!("Sync failed: {}", e))
                     })
                     .await;
 
@@ -178,7 +176,7 @@ async fn watcher_task(state: DaemonState) {
                                 reconciled = output.reconciled.len(),
                                 "KB auto-synced from filesystem"
                             );
-                            let _ = state_flush.broadcast(BratEvent::KbSynced {
+                            state_flush.broadcast(BratEvent::KbSynced {
                                 repo_id: repo_id_clone,
                                 drifted: output.drifted,
                                 reconciled: output.reconciled,

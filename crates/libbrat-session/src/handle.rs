@@ -58,10 +58,7 @@ impl MonitorHandle {
     /// - The transition is invalid according to the state machine
     /// - The monitor task has been shut down
     /// - Communication with the monitor task fails
-    pub async fn transition(
-        &self,
-        new_status: SessionStatus,
-    ) -> Result<(), SessionMonitorError> {
+    pub async fn transition(&self, new_status: SessionStatus) -> Result<(), SessionMonitorError> {
         let (reply_tx, reply_rx) = oneshot::channel();
 
         self.command_tx

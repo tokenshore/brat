@@ -32,7 +32,10 @@ async fn run_start(cli: &Cli, args: &MetaStartArgs) -> Result<(), BratError> {
         if cli.json {
             output_error_json(cli, "mayor_already_running", "Meta is already running");
         } else {
-            print_human(cli, "Meta is already running. Use 'brat mayor stop' to stop it first.");
+            print_human(
+                cli,
+                "Meta is already running. Use 'brat mayor stop' to stop it first.",
+            );
         }
         return Err(BratError::Other("mayor already running".to_string()));
     }
@@ -44,9 +47,10 @@ async fn run_start(cli: &Cli, args: &MetaStartArgs) -> Result<(), BratError> {
     // Spawn the mayor (this makes the initial Claude call)
     print_human(cli, "Starting Meta (this may take a moment)...");
 
-    let result = engine.spawn(spec).await.map_err(|e| {
-        BratError::Other(format!("failed to start mayor: {}", e))
-    })?;
+    let result = engine
+        .spawn(spec)
+        .await
+        .map_err(|e| BratError::Other(format!("failed to start mayor: {}", e)))?;
 
     if cli.json {
         #[derive(serde::Serialize)]
@@ -62,7 +66,7 @@ async fn run_start(cli: &Cli, args: &MetaStartArgs) -> Result<(), BratError> {
             },
         );
     } else {
-        print_human(cli, &format!("Meta started successfully!"));
+        print_human(cli, "Meta started successfully!");
         print_human(cli, &format!("Session ID: {}", result.session_id));
         print_human(cli, "");
         print_human(cli, "Use 'brat mayor ask <message>' to send instructions.");
@@ -90,9 +94,9 @@ async fn run_ask(cli: &Cli, args: &MetaAskArgs) -> Result<(), BratError> {
     print_human(cli, "Sending message to Meta...");
 
     // Send the message
-    let response = engine.ask(&args.message).map_err(|e| {
-        BratError::Other(format!("failed to send message: {}", e))
-    })?;
+    let response = engine
+        .ask(&args.message)
+        .map_err(|e| BratError::Other(format!("failed to send message: {}", e)))?;
 
     if cli.json {
         #[derive(serde::Serialize)]
@@ -166,9 +170,9 @@ async fn run_tail(cli: &Cli, args: &MetaTailArgs) -> Result<(), BratError> {
         return Err(BratError::Other("mayor not running".to_string()));
     }
 
-    let lines = engine.tail(args.lines).map_err(|e| {
-        BratError::Other(format!("failed to get output: {}", e))
-    })?;
+    let lines = engine
+        .tail(args.lines)
+        .map_err(|e| BratError::Other(format!("failed to get output: {}", e)))?;
 
     if cli.json {
         #[derive(serde::Serialize)]
@@ -212,9 +216,9 @@ async fn run_stop(cli: &Cli, _args: &MetaStopArgs) -> Result<(), BratError> {
 
     let session_id = engine.current_session_id().unwrap_or_default();
 
-    engine.stop_session().map_err(|e| {
-        BratError::Other(format!("failed to stop mayor: {}", e))
-    })?;
+    engine
+        .stop_session()
+        .map_err(|e| BratError::Other(format!("failed to stop mayor: {}", e)))?;
 
     if cli.json {
         #[derive(serde::Serialize)]

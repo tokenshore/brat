@@ -71,7 +71,9 @@ pub fn scan_codebase(repo_root: &Path) -> Result<CodebaseScan, std::io::Error> {
     }
 
     // Entry points
-    for entry_point in ["main.rs", "lib.rs", "index.ts", "index.js", "main.py", "app.py"] {
+    for entry_point in [
+        "main.rs", "lib.rs", "index.ts", "index.js", "main.py", "app.py",
+    ] {
         let path = repo_root.join("src").join(entry_point);
         if path.exists() {
             scan.entry_points.push(path.to_string_lossy().to_string());
@@ -164,13 +166,22 @@ fn scan_dir(dir: &Path, scan: &mut CodebaseScan) -> Result<(), std::io::Error> {
                     }
                     if trimmed.starts_with("pub struct ") {
                         if let Some(name) = trimmed.strip_prefix("pub struct ") {
-                            let name = name.split('{').next().unwrap_or(name).split(';').next().unwrap_or(name).trim();
+                            let name = name
+                                .split('{')
+                                .next()
+                                .unwrap_or(name)
+                                .split(';')
+                                .next()
+                                .unwrap_or(name)
+                                .trim();
                             source_file.structs.push(name.to_string());
                             source_file.exports.push(name.to_string());
                         }
                     }
                     if trimmed.starts_with("/// ") {
-                        source_file.doc_comments.push(trimmed.strip_prefix("/// ").unwrap_or(trimmed).to_string());
+                        source_file
+                            .doc_comments
+                            .push(trimmed.strip_prefix("/// ").unwrap_or(trimmed).to_string());
                     }
                 }
             }
@@ -197,9 +208,14 @@ mod tests {
         fs::create_dir_all(repo.join("src")).unwrap();
         fs::write(
             repo.join("src/lib.rs"),
-            "pub fn hello() {}\npub struct Foo;\n"
-        ).unwrap();
-        fs::write(repo.join("Cargo.toml"), "[package]\nname = \"test\"\n\n[dependencies]\nserde = \"1.0\"\n").unwrap();
+            "pub fn hello() {}\npub struct Foo;\n",
+        )
+        .unwrap();
+        fs::write(
+            repo.join("Cargo.toml"),
+            "[package]\nname = \"test\"\n\n[dependencies]\nserde = \"1.0\"\n",
+        )
+        .unwrap();
 
         let scan = scan_codebase(repo).unwrap();
         assert!(scan.readme.is_some());

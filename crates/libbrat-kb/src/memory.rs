@@ -30,10 +30,7 @@ pub struct MemoryNoteSummary {
 }
 
 /// Create a memory note in zkb (writes SQLite + mirror).
-pub async fn create(
-    zkb: &zkb_lib::Zkb,
-    note: &MemoryNote,
-) -> Result<String, KbError> {
+pub async fn create(zkb: &zkb_lib::Zkb, note: &MemoryNote) -> Result<String, KbError> {
     let mut tags = vec!["memory".to_string()];
     tags.extend(note.tags.iter().cloned());
 
@@ -90,7 +87,9 @@ pub async fn list(
                 }
                 match m.read_file(&slug) {
                     Ok(Some((yaml, _body))) => {
-                        if let Ok(fm) = serde_yaml::from_str::<zkb_lib::zkb_storage::MirrorFrontmatter>(&yaml) {
+                        if let Ok(fm) =
+                            serde_yaml::from_str::<zkb_lib::zkb_storage::MirrorFrontmatter>(&yaml)
+                        {
                             if fm.tags.contains(&"memory".to_string()) {
                                 results.push(MemoryNoteSummary {
                                     id: fm.id,

@@ -128,8 +128,7 @@ async fn start_meta(
     }
 
     // Create spawn spec
-    let spec = SpawnSpec::new(req.message.unwrap_or_default())
-        .working_dir(ctx.path.clone());
+    let spec = SpawnSpec::new(req.message.unwrap_or_default()).working_dir(ctx.path.clone());
 
     // Spawn the Meta (this is async)
     let result = engine.spawn(spec).await.map_err(|e| {

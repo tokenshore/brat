@@ -12,7 +12,7 @@
 //! and installed to `~/.claude/skills/brat-*/`.
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use rust_embed::Embed;
 use serde::{Deserialize, Serialize};
@@ -88,8 +88,7 @@ impl Skill {
 /// Load an embedded skill by name.
 pub fn load_skill(name: &str) -> Result<Skill> {
     let skill_path = format!("brat-{}/SKILL.md", name);
-    let skill_md_content = EmbeddedSkills::get(&skill_path)
-        .ok_or(Error::NoEmbeddedSkill)?;
+    let skill_md_content = EmbeddedSkills::get(&skill_path).ok_or(Error::NoEmbeddedSkill)?;
     let skill_md = String::from_utf8_lossy(&skill_md_content.data).to_string();
     let meta = parse_skill_frontmatter(&skill_md)?;
 
@@ -151,7 +150,14 @@ pub fn install_skill(name: &str) -> Result<PathBuf> {
 
 /// Install all brat skills.
 pub fn install_all_skills() -> Result<Vec<(String, PathBuf)>> {
-    let names = ["bootstrap", "product", "architecture", "implementation", "review", "memory"];
+    let names = [
+        "bootstrap",
+        "product",
+        "architecture",
+        "implementation",
+        "review",
+        "memory",
+    ];
     let mut installed = Vec::new();
     for name in &names {
         match install_skill(name) {

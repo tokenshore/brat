@@ -8,9 +8,7 @@
 //! 5. Doc-Component parity
 
 use crate::error::KbError;
-use crate::{
-    ArchitectureNoteSummary, ProductNoteSummary,
-};
+use crate::{ArchitectureNoteSummary, ProductNoteSummary};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
@@ -141,10 +139,7 @@ pub async fn check(
             ),
             affected_product: Vec::new(),
             affected_architecture: vec![slug.clone()],
-            suggested_fix: format!(
-                "Link '{}' to a product feature or remove if obsolete",
-                slug
-            ),
+            suggested_fix: format!("Link '{}' to a product feature or remove if obsolete", slug),
         });
     }
 

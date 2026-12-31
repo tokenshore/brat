@@ -56,7 +56,10 @@ impl ShellEngine {
 
     /// Generate a unique session ID.
     fn generate_session_id() -> String {
-        format!("shell-{}", Uuid::new_v4().to_string().split('-').next().unwrap())
+        format!(
+            "shell-{}",
+            Uuid::new_v4().to_string().split('-').next().unwrap()
+        )
     }
 }
 
@@ -209,7 +212,7 @@ impl Engine for ShellEngine {
                 }
             }
             StopMode::Kill => {
-                sess.child.kill().await.map_err(|e| EngineError::Io(e))?;
+                sess.child.kill().await.map_err(EngineError::Io)?;
                 sess.stopped = true;
             }
         }

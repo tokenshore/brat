@@ -53,6 +53,7 @@ async fn review_pending(
 /// Request to approve a merge.
 #[derive(Deserialize)]
 pub struct ApproveRequest {
+    #[allow(dead_code)] // accepted in the request body, not used yet
     /// Optional review comment.
     pub comment: Option<String>,
 }
@@ -95,6 +96,7 @@ async fn review_approve(
 /// Request to reject a merge.
 #[derive(Deserialize)]
 pub struct RejectRequest {
+    #[allow(dead_code)] // accepted in the request body, not used yet
     pub reason: String,
 }
 
@@ -110,7 +112,7 @@ pub struct RejectResponse {
 async fn review_reject(
     State(state): State<DaemonState>,
     Path((repo_id, task_id)): Path<(String, String)>,
-    Json(req): Json<RejectRequest>,
+    Json(_req): Json<RejectRequest>,
 ) -> Result<Json<RejectResponse>, (StatusCode, Json<ErrorResponse>)> {
     let _ctx = state.get_repo(&repo_id).await.ok_or_else(|| {
         (

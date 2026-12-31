@@ -13,10 +13,14 @@
 //! - Test 2: Union merge of WAL (Grite-level test, covered by Grite's own tests)
 //! - Test 4: No silent death (requires engine session lifecycle, tested in unit tests)
 
+// Pre-existing unused fields/helpers (serde payloads, API surface kept for
+// upcoming features); allowed so clippy -D warnings can gate new code.
+#![allow(dead_code)]
+
 pub mod helpers;
 
 // Test modules
-pub mod worktree_safe;
 pub mod daemon_optional;
-pub mod locks;
 pub mod doctor_rebuild;
+pub mod locks;
+pub mod worktree_safe;

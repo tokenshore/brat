@@ -7,6 +7,6 @@ mod config;
 
 pub use config::{
     BootstrapConfig, BratConfig, BratdConfig, ConfigError, EngineConfig, InterventionsConfig,
-    KbConfig, LocksConfig, LogsConfig, RefineryConfig, ReposConfig, RolesConfig, SwimlanesConfig,
-    SwarmConfig, TmuxConfig,
+    KbConfig, LocksConfig, LogsConfig, RefineryConfig, ReposConfig, RolesConfig, SwarmConfig,
+    SwimlanesConfig, TmuxConfig,
 };

@@ -7,6 +7,7 @@ use std::path::Path;
 /// Grite configuration remains separate in `.git/gritee/config.toml`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
+#[derive(Default)]
 pub struct BratConfig {
     /// Role enablement settings.
     pub roles: RolesConfig,
@@ -46,26 +47,6 @@ pub struct BratConfig {
 
     /// Intervention thresholds.
     pub interventions: InterventionsConfig,
-}
-
-impl Default for BratConfig {
-    fn default() -> Self {
-        Self {
-            roles: RolesConfig::default(),
-            bratd: BratdConfig::default(),
-            swarm: SwarmConfig::default(),
-            engine: EngineConfig::default(),
-            refinery: RefineryConfig::default(),
-            locks: LocksConfig::default(),
-            tmux: TmuxConfig::default(),
-            repos: ReposConfig::default(),
-            logs: LogsConfig::default(),
-            interventions: InterventionsConfig::default(),
-            kb: KbConfig::default(),
-            swimlanes: SwimlanesConfig::default(),
-            bootstrap: BootstrapConfig::default(),
-        }
-    }
 }
 
 /// Role enablement settings.
@@ -213,14 +194,9 @@ impl Default for TmuxConfig {
 /// Multi-repo settings.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
+#[derive(Default)]
 pub struct ReposConfig {
     pub roots: Vec<String>,
-}
-
-impl Default for ReposConfig {
-    fn default() -> Self {
-        Self { roots: Vec::new() }
-    }
 }
 
 /// Log retention settings.
@@ -249,8 +225,8 @@ impl Default for InterventionsConfig {
     fn default() -> Self {
         Self {
             heartbeat_interval_ms: 30_000,
-            stale_session_ms: 300_000,       // 5 minutes
-            blocked_task_ms: 86_400_000,     // 24 hours
+            stale_session_ms: 300_000,   // 5 minutes
+            blocked_task_ms: 86_400_000, // 24 hours
         }
     }
 }

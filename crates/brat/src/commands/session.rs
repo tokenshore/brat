@@ -5,7 +5,9 @@ use std::time::Duration;
 
 use serde::Serialize;
 
-use crate::cli::{Cli, SessionCommand, SessionListArgs, SessionShowArgs, SessionStopArgs, SessionTailArgs};
+use crate::cli::{
+    Cli, SessionCommand, SessionListArgs, SessionShowArgs, SessionStopArgs, SessionTailArgs,
+};
 use crate::context::BratContext;
 use crate::error::BratError;
 use crate::output::{output_success, print_human};

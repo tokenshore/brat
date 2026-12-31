@@ -41,10 +41,9 @@ impl WitnessConfig {
             max_polecats: config.swarm.max_polecats,
             engine_command: config.swarm.engine.clone(),
             engine_args: Vec::new(),
-            monitor_config: MonitorConfig::default()
-                .heartbeat_interval(Duration::from_millis(
-                    config.interventions.heartbeat_interval_ms,
-                )),
+            monitor_config: MonitorConfig::default().heartbeat_interval(Duration::from_millis(
+                config.interventions.heartbeat_interval_ms,
+            )),
             lock_policy: config.locks.policy.clone(),
             session_timeout_minutes: 60, // Default 1 hour
         }
@@ -193,9 +192,10 @@ impl<E: Engine + 'static> WitnessWorkflow<E> {
             }
 
             // Check if this is queued or running by parsing labels
-            let is_actionable = issue.labels.iter().any(|l| {
-                l == TaskStatus::Queued.as_label() || l == TaskStatus::Running.as_label()
-            });
+            let is_actionable = issue
+                .labels
+                .iter()
+                .any(|l| l == TaskStatus::Queued.as_label() || l == TaskStatus::Running.as_label());
 
             if !is_actionable {
                 continue;
@@ -207,9 +207,9 @@ impl<E: Engine + 'static> WitnessWorkflow<E> {
                 .task_dep_list(&issue.issue_id, false)
                 .unwrap_or_default();
 
-            let all_deps_complete = deps.iter().all(|dep| {
-                completed_issue_ids.contains(&dep.issue_id)
-            });
+            let all_deps_complete = deps
+                .iter()
+                .all(|dep| completed_issue_ids.contains(&dep.issue_id));
 
             if !all_deps_complete && !deps.is_empty() {
                 // This task has uncompleted dependencies, skip it
@@ -267,10 +267,7 @@ impl<E: Engine + 'static> WitnessWorkflow<E> {
 
         // Parse paths from task body for lock acquisition
         let paths = full_task.parse_paths();
-        let lock_resources: Vec<String> = paths
-            .iter()
-            .map(|p| format!("path:{}", p))
-            .collect();
+        let lock_resources: Vec<String> = paths.iter().map(|p| format!("path:{}", p)).collect();
 
         // Acquire locks for task paths (TTL = session timeout + 5 min buffer)
         let ttl_ms = (self.config.session_timeout_minutes as i64 + 5) * 60 * 1000;
@@ -279,11 +276,7 @@ impl<E: Engine + 'static> WitnessWorkflow<E> {
         // Build spawn spec - for AI engines (codex, claude), use task body as prompt
         let command = if is_ai_engine {
             // Construct prompt from task title and body
-            format!(
-                "Task: {}\n\n{}",
-                full_task.title,
-                &full_task.body
-            )
+            format!("Task: {}\n\n{}", full_task.title, full_task.body)
         } else {
             self.config.engine_command.clone()
         };
@@ -316,7 +309,8 @@ impl<E: Engine + 'static> WitnessWorkflow<E> {
 
         // Store acquired locks for later release
         if !acquired_locks.is_empty() {
-            self.session_locks.insert(session_id.clone(), acquired_locks.clone());
+            self.session_locks
+                .insert(session_id.clone(), acquired_locks.clone());
         }
 
         // Post spawn comment (include lock info if any)
@@ -332,11 +326,8 @@ impl<E: Engine + 'static> WitnessWorkflow<E> {
         self.gritee.issue_comment(&task.gritee_issue_id, &comment)?;
 
         // Emit session started event
-        self.event_emitter.session_started(
-            &session_id,
-            &task.task_id,
-            &self.config.engine_command,
-        );
+        self.event_emitter
+            .session_started(&session_id, &task.task_id, &self.config.engine_command);
 
         // Update task status to Running if it was Queued
         if task.status == TaskStatus::Queued {
@@ -344,11 +335,8 @@ impl<E: Engine + 'static> WitnessWorkflow<E> {
                 .task_update_status(&task.task_id, TaskStatus::Running)?;
 
             // Emit task updated event
-            self.event_emitter.task_updated(
-                &task.task_id,
-                "running",
-                Some(&task.convoy_id),
-            );
+            self.event_emitter
+                .task_updated(&task.task_id, "running", Some(&task.convoy_id));
         }
 
         Ok(session_id)

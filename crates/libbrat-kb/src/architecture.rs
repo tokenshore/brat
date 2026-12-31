@@ -46,10 +46,7 @@ pub struct ArchitectureNoteSummary {
 }
 
 /// Upsert an architecture note into zkb (writes SQLite + mirror).
-pub async fn upsert(
-    zkb: &zkb_lib::Zkb,
-    input: &ArchitectureNoteInput,
-) -> Result<String, KbError> {
+pub async fn upsert(zkb: &zkb_lib::Zkb, input: &ArchitectureNoteInput) -> Result<String, KbError> {
     let tags = input
         .tags
         .iter()
@@ -109,7 +106,9 @@ pub async fn list(
                 }
                 match m.read_file(&slug) {
                     Ok(Some((yaml, _body))) => {
-                        if let Ok(fm) = serde_yaml::from_str::<zkb_lib::zkb_storage::MirrorFrontmatter>(&yaml) {
+                        if let Ok(fm) =
+                            serde_yaml::from_str::<zkb_lib::zkb_storage::MirrorFrontmatter>(&yaml)
+                        {
                             if fm.tags.contains(&"architecture".to_string()) {
                                 results.push(ArchitectureNoteSummary {
                                     id: fm.id,

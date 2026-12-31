@@ -47,7 +47,7 @@ async fn run_start(cli: &Cli, args: &DaemonStartArgs) -> Result<(), BratError> {
             if cli.json {
                 output_success(
                     cli,
-                    &serde_json::json!({
+                    serde_json::json!({
                         "status": "already_running",
                         "pid": status.pid,
                         "url": status.url,
@@ -72,7 +72,7 @@ async fn run_start(cli: &Cli, args: &DaemonStartArgs) -> Result<(), BratError> {
         if cli.json {
             output_success(
                 cli,
-                &serde_json::json!({
+                serde_json::json!({
                     "status": "started",
                     "pid": status.pid,
                     "url": status.url,
@@ -101,7 +101,7 @@ fn run_stop(cli: &Cli, _args: &DaemonStopArgs) -> Result<(), BratError> {
         if cli.json {
             output_success(
                 cli,
-                &serde_json::json!({
+                serde_json::json!({
                     "status": "not_running",
                 }),
             );
@@ -116,7 +116,7 @@ fn run_stop(cli: &Cli, _args: &DaemonStopArgs) -> Result<(), BratError> {
     if cli.json {
         output_success(
             cli,
-            &serde_json::json!({
+            serde_json::json!({
                 "status": "stopped",
             }),
         );
@@ -135,7 +135,7 @@ fn run_status(cli: &Cli, _args: &DaemonStatusArgs) -> Result<(), BratError> {
     if cli.json {
         output_success(
             cli,
-            &serde_json::json!({
+            serde_json::json!({
                 "running": status.running,
                 "pid": status.pid,
                 "port": status.port,
@@ -177,7 +177,7 @@ async fn run_restart(cli: &Cli, args: &DaemonRestartArgs) -> Result<(), BratErro
     if cli.json {
         output_success(
             cli,
-            &serde_json::json!({
+            serde_json::json!({
                 "status": "restarted",
                 "pid": status.pid,
                 "url": status.url,
@@ -205,7 +205,7 @@ fn run_logs(cli: &Cli, args: &DaemonLogsArgs) -> Result<(), BratError> {
     if cli.json {
         output_success(
             cli,
-            &serde_json::json!({
+            serde_json::json!({
                 "lines": logs,
             }),
         );

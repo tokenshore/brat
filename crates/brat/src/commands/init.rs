@@ -98,7 +98,7 @@ pub async fn run(cli: &Cli, args: &InitArgs) -> Result<(), BratError> {
     ensure_brat_gitignore(&ctx.repo_root)?;
 
     // Initialize knowledge base
-    let kb_initialized = init_kb(&ctx.repo_root)?;
+    let kb_initialized = init_kb(&ctx.repo_root).await?;
 
     // Install git hooks unless --no-hooks
     if !args.no_hooks {
@@ -155,7 +155,10 @@ pub async fn run(cli: &Cli, args: &InitArgs) -> Result<(), BratError> {
     };
 
     if !cli.json {
-        print_human(cli, &format!("Initialized brat in {}", ctx.repo_root.display()));
+        print_human(
+            cli,
+            &format!("Initialized brat in {}", ctx.repo_root.display()),
+        );
         if gritee_initialized {
             if let Some(ref actor_id) = output.gritee_actor_id {
                 print_human(cli, &format!("Grite actor: {}", actor_id));
@@ -176,7 +179,10 @@ pub async fn run(cli: &Cli, args: &InitArgs) -> Result<(), BratError> {
         }
         if kb_initialized {
             print_human(cli, "KB notes are in .brat/notes/ and tracked by git.");
-            print_human(cli, "Run `brat kb check` after editing notes to sync and verify consistency.");
+            print_human(
+                cli,
+                "Run `brat kb check` after editing notes to sync and verify consistency.",
+            );
         }
         if !args.no_hooks {
             print_human(cli, "Installed git pre-commit hook for KB consistency.");
@@ -265,27 +271,31 @@ fn parse_gritee_actor_output(output: &str) -> Option<String> {
 }
 
 /// Initialize the knowledge base via zkb-lib.
-fn init_kb(repo_root: &Path) -> Result<bool, BratError> {
+async fn init_kb(repo_root: &Path) -> Result<bool, BratError> {
     use libbrat_kb::KbService;
 
     match KbService::open(repo_root) {
         Ok(kb) => {
             // Create structure notes for product and architecture
-            let _ = kb.upsert_product_notes(&[libbrat_kb::ProductNoteInput {
-                title: "Product Overview".to_string(),
-                body: "Index of all product requirements and features.".to_string(),
-                tags: vec!["structure".to_string()],
-                acceptance_criteria: vec![],
-                priority: Some("P0".to_string()),
-            }]);
-            let _ = kb.upsert_architecture_notes(&[libbrat_kb::ArchitectureNoteInput {
-                title: "Architecture Overview".to_string(),
-                body: "Index of all architecture components and design decisions.".to_string(),
-                tags: vec!["structure".to_string()],
-                components: vec![],
-                interfaces: vec![],
-                file_paths: vec![],
-            }]);
+            let _ = kb
+                .upsert_product_notes(&[libbrat_kb::ProductNoteInput {
+                    title: "Product Overview".to_string(),
+                    body: "Index of all product requirements and features.".to_string(),
+                    tags: vec!["structure".to_string()],
+                    acceptance_criteria: vec![],
+                    priority: Some("P0".to_string()),
+                }])
+                .await;
+            let _ = kb
+                .upsert_architecture_notes(&[libbrat_kb::ArchitectureNoteInput {
+                    title: "Architecture Overview".to_string(),
+                    body: "Index of all architecture components and design decisions.".to_string(),
+                    tags: vec!["structure".to_string()],
+                    components: vec![],
+                    interfaces: vec![],
+                    file_paths: vec![],
+                }])
+                .await;
             Ok(true)
         }
         Err(e) => {
@@ -327,11 +337,11 @@ async fn run_bootstrap(
     repo_root: &Path,
     _max_iterations: u32,
 ) -> Result<BootstrapResult, BratError> {
-    use libbrat_engine::{scan_codebase, infer_product_notes, infer_architecture_notes};
+    use libbrat_engine::{infer_architecture_notes, infer_product_notes, scan_codebase};
     use libbrat_kb::KbService;
 
-    let scan = scan_codebase(repo_root)
-        .map_err(|e| BratError::Other(format!("scan failed: {}", e)))?;
+    let scan =
+        scan_codebase(repo_root).map_err(|e| BratError::Other(format!("scan failed: {}", e)))?;
 
     let product_notes = infer_product_notes(&scan);
     let arch_notes = infer_architecture_notes(&scan, &product_notes);
@@ -371,7 +381,8 @@ async fn run_bootstrap(
         .map_err(|e| BratError::Other(format!("arch upsert failed: {}", e)))?;
 
     // Run consistency check via KB service
-    let check_result = kb.run_consistency_check()
+    let check_result = kb
+        .run_consistency_check()
         .await
         .map_err(|e| BratError::Other(format!("consistency check failed: {}", e)))?;
 
@@ -413,11 +424,8 @@ fn ensure_brat_gitignore(repo_root: &Path) -> Result<(), BratError> {
                     }
                 })
                 .collect();
-            std::fs::write(
-                &root_gitignore,
-                updated.join("\n") + "\n",
-            )
-            .map_err(|e| BratError::Other(format!("failed to update .gitignore: {}", e)))?;
+            std::fs::write(&root_gitignore, updated.join("\n") + "\n")
+                .map_err(|e| BratError::Other(format!("failed to update .gitignore: {}", e)))?;
         }
     }
 

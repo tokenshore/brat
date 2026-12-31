@@ -113,10 +113,7 @@ impl CopilotEngine {
             .map(|s| s.as_str())
             .unwrap_or("shell");
 
-        format!(
-            "gh copilot suggest -t {} '{}'",
-            target_type, escaped_prompt
-        )
+        format!("gh copilot suggest -t {} '{}'", target_type, escaped_prompt)
     }
 
     /// Collect output from process in background thread.
@@ -203,9 +200,9 @@ impl Engine for CopilotEngine {
         crate::platform::configure_detached_process(&mut cmd);
 
         // Spawn the process
-        let mut child = cmd.spawn().map_err(|e| {
-            EngineError::SpawnFailed(format!("failed to spawn gh copilot: {}", e))
-        })?;
+        let mut child = cmd
+            .spawn()
+            .map_err(|e| EngineError::SpawnFailed(format!("failed to spawn gh copilot: {}", e)))?;
 
         let pid = child.id();
         info!(session_id = %session_id, pid = pid, "copilot process spawned");
@@ -246,13 +243,14 @@ impl Engine for CopilotEngine {
     }
 
     async fn send(&self, session: &SessionHandle, input: EngineInput) -> Result<(), EngineError> {
-        let mut sessions = self.sessions.write().map_err(|_| {
-            EngineError::SendFailed("failed to acquire session lock".to_string())
-        })?;
+        let mut sessions = self
+            .sessions
+            .write()
+            .map_err(|_| EngineError::SendFailed("failed to acquire session lock".to_string()))?;
 
-        let state = sessions.get_mut(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get_mut(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         match input {
             EngineInput::Text(text) => {
@@ -271,8 +269,7 @@ impl Engine for CopilotEngine {
                 }
             }
             EngineInput::Signal(sig) => {
-                crate::platform::send_signal(state.pid, sig)
-                    .map_err(EngineError::SendFailed)?;
+                crate::platform::send_signal(state.pid, sig).map_err(EngineError::SendFailed)?;
             }
         }
 
@@ -280,13 +277,14 @@ impl Engine for CopilotEngine {
     }
 
     async fn tail(&self, session: &SessionHandle, n: usize) -> Result<Vec<String>, EngineError> {
-        let sessions = self.sessions.read().map_err(|_| {
-            EngineError::TailFailed("failed to acquire session lock".to_string())
-        })?;
+        let sessions = self
+            .sessions
+            .read()
+            .map_err(|_| EngineError::TailFailed("failed to acquire session lock".to_string()))?;
 
-        let state = sessions.get(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         let lines = &state.output_lines;
         let start = lines.len().saturating_sub(n);
@@ -294,13 +292,14 @@ impl Engine for CopilotEngine {
     }
 
     async fn stop(&self, session: &SessionHandle, how: StopMode) -> Result<(), EngineError> {
-        let mut sessions = self.sessions.write().map_err(|_| {
-            EngineError::StopFailed("failed to acquire session lock".to_string())
-        })?;
+        let mut sessions = self
+            .sessions
+            .write()
+            .map_err(|_| EngineError::StopFailed("failed to acquire session lock".to_string()))?;
 
-        let state = sessions.get_mut(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get_mut(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         match how {
             StopMode::Graceful => {
@@ -358,9 +357,9 @@ impl Engine for CopilotEngine {
             EngineError::HealthCheckFailed("failed to acquire session lock".to_string())
         })?;
 
-        let state = sessions.get_mut(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get_mut(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         match state.child.try_wait() {
             Ok(Some(status)) => {

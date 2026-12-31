@@ -104,12 +104,10 @@ impl ReconcileWorkflow {
 
             if age_ms > self.stale_session_ms as i64 && age_ms > 0 {
                 // Session is stale - mark as crashed
-                match self.gritee.session_exit(
-                    &session.session_id,
-                    -1,
-                    "crash-recovery",
-                    None,
-                ) {
+                match self
+                    .gritee
+                    .session_exit(&session.session_id, -1, "crash-recovery", None)
+                {
                     Ok(()) => {
                         result.sessions_marked_crashed += 1;
                         result.crashed_session_ids.push(session.session_id.clone());
@@ -134,14 +132,15 @@ impl ReconcileWorkflow {
                     result.worktrees_cleaned = report.cleaned.len();
                     result.cleaned_worktree_ids = report.cleaned;
                     for (session_id, err) in report.errors {
-                        result.errors.push(format!(
-                            "Failed to clean worktree {}: {}",
-                            session_id, err
-                        ));
+                        result
+                            .errors
+                            .push(format!("Failed to clean worktree {}: {}", session_id, err));
                     }
                 }
                 Err(e) => {
-                    result.errors.push(format!("Worktree cleanup failed: {}", e));
+                    result
+                        .errors
+                        .push(format!("Worktree cleanup failed: {}", e));
                 }
             }
         }

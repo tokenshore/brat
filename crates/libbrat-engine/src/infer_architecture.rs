@@ -40,7 +40,8 @@ pub fn infer_architecture_notes(
         let mut functions = Vec::new();
 
         for file in scan.files.iter().filter(|f| {
-            f.path.parent()
+            f.path
+                .parent()
                 .and_then(|p| p.file_name())
                 .and_then(|n| n.to_str())
                 == Some(comp_name)

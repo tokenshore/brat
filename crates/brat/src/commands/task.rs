@@ -220,7 +220,11 @@ fn run_dep_add(cli: &Cli, args: &TaskDepAddArgs) -> Result<(), BratError> {
     let task = client.task_get(&args.task_id)?;
     let target_task = client.task_get(&args.target)?;
 
-    client.task_dep_add(&task.gritee_issue_id, &target_task.gritee_issue_id, dep_type)?;
+    client.task_dep_add(
+        &task.gritee_issue_id,
+        &target_task.gritee_issue_id,
+        dep_type,
+    )?;
 
     let output = TaskDepModifyOutput {
         task_id: args.task_id.clone(),
@@ -256,7 +260,11 @@ fn run_dep_remove(cli: &Cli, args: &TaskDepRemoveArgs) -> Result<(), BratError> 
     let task = client.task_get(&args.task_id)?;
     let target_task = client.task_get(&args.target)?;
 
-    client.task_dep_remove(&task.gritee_issue_id, &target_task.gritee_issue_id, dep_type)?;
+    client.task_dep_remove(
+        &task.gritee_issue_id,
+        &target_task.gritee_issue_id,
+        dep_type,
+    )?;
 
     let output = TaskDepModifyOutput {
         task_id: args.task_id.clone(),
@@ -318,7 +326,10 @@ fn run_dep_list(cli: &Cli, args: &TaskDepListArgs) -> Result<(), BratError> {
                 &format!("{} for task {}:", direction.to_uppercase(), args.task_id),
             );
             for dep in &deps {
-                print_human(cli, &format!("  {} [{}]: {}", dep.issue_id, dep.dep_type, dep.title));
+                print_human(
+                    cli,
+                    &format!("  {} [{}]: {}", dep.issue_id, dep.dep_type, dep.title),
+                );
             }
         }
     }
