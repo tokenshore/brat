@@ -20,8 +20,7 @@ pub fn repo_to_tenant(repo_root: &Path) -> String {
         .and_then(|n| n.to_str())
         .unwrap_or("unknown")
         .to_lowercase()
-        .replace(' ', "-")
-        .replace('_', "-");
+        .replace([' ', '_'], "-");
 
     format!("brat-{}", slug)
 }

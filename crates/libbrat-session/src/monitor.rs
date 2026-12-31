@@ -247,9 +247,9 @@ impl<E: Engine + 'static> SessionMonitor<E> {
     /// Get handle to a monitored session.
     pub async fn get_handle(&self, session_id: &str) -> Option<MonitorHandle> {
         let sessions = self.sessions.read().await;
-        sessions.get(session_id).map(|state| {
-            MonitorHandle::new(state.session_id.clone(), state.command_tx.clone())
-        })
+        sessions
+            .get(session_id)
+            .map(|state| MonitorHandle::new(state.session_id.clone(), state.command_tx.clone()))
     }
 
     /// Graceful shutdown of all sessions.
@@ -303,6 +303,7 @@ impl<E: Engine + 'static> SessionMonitor<E> {
     }
 
     /// The actual monitoring loop for a session.
+    #[allow(clippy::too_many_arguments)]
     async fn monitor_loop(
         engine: Arc<E>,
         gritee: Arc<GriteeClient>,
@@ -509,6 +510,7 @@ impl<E: Engine + 'static> SessionMonitor<E> {
     /// Handle session exit.
     ///
     /// Captures the last N lines of output and writes them to `.gritee/logs/`.
+    #[allow(clippy::too_many_arguments)]
     async fn handle_exit(
         gritee: &Arc<GriteeClient>,
         engine: &Arc<E>,
@@ -539,7 +541,12 @@ impl<E: Engine + 'static> SessionMonitor<E> {
         };
 
         // Update Grite with log reference
-        let _ = gritee.session_exit(session_id, exit_code, exit_reason, last_output_ref.as_deref());
+        let _ = gritee.session_exit(
+            session_id,
+            exit_code,
+            exit_reason,
+            last_output_ref.as_deref(),
+        );
 
         // Emit event
         let _ = event_tx.send(MonitorEvent::Exited {

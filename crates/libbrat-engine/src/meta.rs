@@ -56,12 +56,12 @@ pub struct MetaState {
 
 impl MetaState {
     /// Path to the state file within a repo.
-    pub fn state_file_path(repo_root: &PathBuf) -> PathBuf {
+    pub fn state_file_path(repo_root: &Path) -> PathBuf {
         repo_root.join(".brat").join("meta_state.json")
     }
 
     /// Load state from disk.
-    pub fn load(repo_root: &PathBuf) -> Option<Self> {
+    pub fn load(repo_root: &Path) -> Option<Self> {
         let path = Self::state_file_path(repo_root);
         if path.exists() {
             match fs::read_to_string(&path) {
@@ -83,19 +83,18 @@ impl MetaState {
     }
 
     /// Save state to disk.
-    pub fn save(&self, repo_root: &PathBuf) -> Result<(), EngineError> {
+    pub fn save(&self, repo_root: &Path) -> Result<(), EngineError> {
         let path = Self::state_file_path(repo_root);
         let content = serde_json::to_string_pretty(self).map_err(|e| {
             EngineError::SpawnFailed(format!("failed to serialize meta state: {}", e))
         })?;
-        fs::write(&path, content).map_err(|e| {
-            EngineError::SpawnFailed(format!("failed to write meta state: {}", e))
-        })?;
+        fs::write(&path, content)
+            .map_err(|e| EngineError::SpawnFailed(format!("failed to write meta state: {}", e)))?;
         Ok(())
     }
 
     /// Delete state file.
-    pub fn delete(repo_root: &PathBuf) {
+    pub fn delete(repo_root: &Path) {
         let path = Self::state_file_path(repo_root);
         let _ = fs::remove_file(&path);
     }
@@ -147,9 +146,9 @@ impl MetaEngine {
         info!(repo_root = ?repo_root, "starting auto-bootstrap");
 
         let mut iterations = 0u32;
-        let mut inconsistencies = Vec::new();
-        let mut product_notes = Vec::new();
-        let mut arch_notes = Vec::new();
+        let mut inconsistencies;
+        let mut product_notes;
+        let mut arch_notes;
 
         loop {
             // Step 1: Scan codebase
@@ -173,7 +172,9 @@ impl MetaEngine {
             // Step 4: Consistency check
             let check = crate::consistency::check(&product_notes, &arch_notes, repo_root)
                 .await
-                .map_err(|e| EngineError::SpawnFailed(format!("consistency check failed: {}", e)))?;
+                .map_err(|e| {
+                    EngineError::SpawnFailed(format!("consistency check failed: {}", e))
+                })?;
 
             let score = check.score();
             inconsistencies = check.inconsistencies;
@@ -199,11 +200,7 @@ impl MetaEngine {
 
         let consistent = inconsistencies.is_empty();
 
-        info!(
-            consistent,
-            iterations,
-            "bootstrap complete"
-        );
+        info!(consistent, iterations, "bootstrap complete");
 
         Ok(BootstrapResult {
             consistent,
@@ -215,7 +212,7 @@ impl MetaEngine {
     }
 
     /// Write meta agent context file to the workspace.
-    fn write_meta_context(working_dir: &PathBuf, workflows: &[String]) -> Result<(), EngineError> {
+    fn write_meta_context(working_dir: &Path, workflows: &[String]) -> Result<(), EngineError> {
         let context_dir = working_dir.join(".claude");
         fs::create_dir_all(&context_dir).map_err(|e| {
             EngineError::SpawnFailed(format!("failed to create .claude directory: {}", e))
@@ -351,9 +348,9 @@ brat session show <session_id> --json
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
 
-        let output = cmd.output().map_err(|e| {
-            EngineError::SpawnFailed(format!("failed to execute claude: {}", e))
-        })?;
+        let output = cmd
+            .output()
+            .map_err(|e| EngineError::SpawnFailed(format!("failed to execute claude: {}", e)))?;
 
         if !output.stderr.is_empty() {
             let stderr = String::from_utf8_lossy(&output.stderr);
@@ -388,19 +385,17 @@ brat session show <session_id> --json
 
     /// Send a message to the meta agent and return the response.
     pub fn ask(&self, message: &str) -> Result<Vec<String>, EngineError> {
-        let mut state = MetaState::load(&self.repo_root).ok_or_else(|| {
-            EngineError::SessionNotFound("no active meta session".to_string())
-        })?;
+        let mut state = MetaState::load(&self.repo_root)
+            .ok_or_else(|| EngineError::SessionNotFound("no active meta session".to_string()))?;
 
         if !state.active {
-            return Err(EngineError::SessionNotFound("meta session not active".to_string()));
+            return Err(EngineError::SessionNotFound(
+                "meta session not active".to_string(),
+            ));
         }
 
-        let (new_session_id, result) = Self::execute_claude_call(
-            Some(&state.session_id),
-            &state.working_dir,
-            message,
-        )?;
+        let (new_session_id, result) =
+            Self::execute_claude_call(Some(&state.session_id), &state.working_dir, message)?;
 
         state.session_id = new_session_id;
 
@@ -416,9 +411,8 @@ brat session show <session_id> --json
 
     /// Get the last N lines of output.
     pub fn tail(&self, n: usize) -> Result<Vec<String>, EngineError> {
-        let state = MetaState::load(&self.repo_root).ok_or_else(|| {
-            EngineError::SessionNotFound("no active meta session".to_string())
-        })?;
+        let state = MetaState::load(&self.repo_root)
+            .ok_or_else(|| EngineError::SessionNotFound("no active meta session".to_string()))?;
 
         let lines = &state.output_lines;
         let start = lines.len().saturating_sub(n);
@@ -428,7 +422,9 @@ brat session show <session_id> --json
     /// Stop the meta session.
     pub fn stop_session(&self) -> Result<(), EngineError> {
         if !self.is_active() {
-            return Err(EngineError::SessionNotFound("no active meta session".to_string()));
+            return Err(EngineError::SessionNotFound(
+                "no active meta session".to_string(),
+            ));
         }
 
         MetaState::delete(&self.repo_root);
@@ -487,11 +483,8 @@ impl Engine for MetaEngine {
             spec.command.clone()
         };
 
-        let (session_id, result) = Self::execute_claude_call(
-            None,
-            &spec.working_dir,
-            &initial_message,
-        )?;
+        let (session_id, result) =
+            Self::execute_claude_call(None, &spec.working_dir, &initial_message)?;
 
         let mut output_lines = vec![format!(">>> {}", initial_message)];
         output_lines.extend(result.lines().map(|s| s.to_string()));
@@ -520,9 +513,9 @@ impl Engine for MetaEngine {
                 self.ask(&text)?;
                 Ok(())
             }
-            EngineInput::Signal(_) => {
-                Err(EngineError::SendFailed("signals not supported for meta".to_string()))
-            }
+            EngineInput::Signal(_) => Err(EngineError::SendFailed(
+                "signals not supported for meta".to_string(),
+            )),
         }
     }
 

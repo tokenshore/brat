@@ -1,3 +1,6 @@
+// Pre-existing unused fields/helpers (serde payloads, API surface kept for
+// upcoming features); allowed so clippy -D warnings can gate new code.
+#![allow(dead_code)]
 mod agents_md;
 mod api;
 mod cli;
@@ -91,7 +94,7 @@ async fn run_api_server(args: &cli::ApiArgs) -> Result<(), BratError> {
         },
     };
 
-    api::run_server(config).await.map_err(|e| {
-        BratError::Other(format!("API server error: {}", e))
-    })
+    api::run_server(config)
+        .await
+        .map_err(|e| BratError::Other(format!("API server error: {}", e)))
 }

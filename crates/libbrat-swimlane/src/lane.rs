@@ -3,7 +3,6 @@
 use std::collections::VecDeque;
 use std::path::PathBuf;
 
-use libbrat_engine::{Engine, SpawnResult};
 use serde::{Deserialize, Serialize};
 
 /// Assignment of a task to a swimlane.
@@ -38,12 +37,7 @@ pub struct Swimlane {
 
 impl Swimlane {
     /// Create a new swimlane.
-    pub fn new(
-        lane_id: String,
-        team: String,
-        engine_name: String,
-        worktree: PathBuf,
-    ) -> Self {
+    pub fn new(lane_id: String, team: String, engine_name: String, worktree: PathBuf) -> Self {
         Self {
             lane_id: lane_id.clone(),
             team,
@@ -72,14 +66,15 @@ impl Swimlane {
     }
 
     /// Whether this lane can accept a task with the given file paths.
-    pub fn can_accept_paths(&self, paths: &[PathBuf],
-    ) -> bool {
+    pub fn can_accept_paths(&self, paths: &[PathBuf]) -> bool {
         // Check against active task paths
         if let Some(ref active) = self.active_task {
             for path in paths {
                 let path_str = path.to_string_lossy();
                 for active_path in &active.file_paths {
-                    if path_str.starts_with(active_path) || active_path.starts_with(path_str.as_ref()) {
+                    if path_str.starts_with(active_path)
+                        || active_path.starts_with(path_str.as_ref())
+                    {
                         return false;
                     }
                 }
@@ -91,7 +86,9 @@ impl Swimlane {
             for path in paths {
                 let path_str = path.to_string_lossy();
                 for queued_path in &queued.file_paths {
-                    if path_str.starts_with(queued_path) || queued_path.starts_with(path_str.as_ref()) {
+                    if path_str.starts_with(queued_path)
+                        || queued_path.starts_with(path_str.as_ref())
+                    {
                         return false;
                     }
                 }

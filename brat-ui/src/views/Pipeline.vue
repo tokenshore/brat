@@ -32,7 +32,7 @@ function phaseColor(status: string): string {
     blocked: 'bg-red-50 text-red-800 border-red-300',
     complete: 'bg-green-50 text-green-800 border-green-300',
   };
-  return map[status] || map.pending;
+  return map[status] ?? map.pending!;
 }
 
 function phaseIcon(status: string): string {
@@ -99,7 +99,7 @@ onMounted(() => {
       <!-- Horizontal timeline -->
       <div class="flex items-stretch gap-2 overflow-x-auto pb-2">
         <div
-          v-for="(phase, index) in phaseOrder"
+          v-for="phase in phaseOrder"
           :key="phase"
           class="flex-1 min-w-[140px] card border-2 flex flex-col items-center text-center gap-2"
           :class="phaseColor(phases.find(p => p.phase === phase)?.status || 'pending')"

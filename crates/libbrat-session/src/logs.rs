@@ -66,7 +66,10 @@ mod tests {
         assert_eq!(hash_ref.len(), 7 + 64); // "sha256:" + 64 hex chars
 
         // Verify log file exists
-        let log_path = temp_dir.join(".gritee").join("logs").join("s-20250117-test.log");
+        let log_path = temp_dir
+            .join(".gritee")
+            .join("logs")
+            .join("s-20250117-test.log");
         assert!(log_path.exists());
 
         // Verify content

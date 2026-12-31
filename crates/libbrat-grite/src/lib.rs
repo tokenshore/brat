@@ -20,6 +20,10 @@
 //! client.task_update_status(&task.task_id, TaskStatus::Running)?;
 //! ```
 
+// Pre-existing unused fields/helpers (serde payloads, API surface kept for
+// upcoming features); allowed so clippy -D warnings can gate new code.
+#![allow(dead_code)]
+
 mod client;
 mod error;
 mod id;

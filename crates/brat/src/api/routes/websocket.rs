@@ -20,10 +20,7 @@ pub fn routes() -> Router<DaemonState> {
 }
 
 /// WebSocket upgrade handler.
-async fn ws_handler(
-    State(state): State<DaemonState>,
-    ws: WebSocketUpgrade,
-) -> impl IntoResponse {
+async fn ws_handler(State(state): State<DaemonState>, ws: WebSocketUpgrade) -> impl IntoResponse {
     ws.on_upgrade(|socket| handle_socket(socket, state))
 }
 
@@ -45,7 +42,7 @@ async fn handle_socket(socket: WebSocket, state: DaemonState) {
                     Ok(event) => {
                         match serde_json::to_string(&event) {
                             Ok(msg) => {
-                                if sender.send(Message::Text(msg.into())).await.is_err() {
+                                if sender.send(Message::Text(msg)).await.is_err() {
                                     debug!("WebSocket client disconnected (send failed)");
                                     break;
                                 }

@@ -34,9 +34,7 @@ pub mod memory;
 pub mod product;
 pub mod tenant;
 
-pub use architecture::{
-    ArchitectureNote, ArchitectureNoteInput, ArchitectureNoteSummary,
-};
+pub use architecture::{ArchitectureNote, ArchitectureNoteInput, ArchitectureNoteSummary};
 pub use consistency::{ConsistencyCheck, ConsistencyScore, Inconsistency, InconsistencyKind};
 pub use error::KbError;
 pub use health::HealthReport;
@@ -58,14 +56,14 @@ impl KbService {
     ///
     /// The zkb vault lives at `<repo_root>/.brat` so the markdown mirror
     /// (`<repo_root>/.brat/notes/*.md`) is inside the repo and git-trackable.
+    #[allow(clippy::arc_with_non_send_sync)]
     pub fn open(repo_root: &Path) -> Result<Self, KbError> {
         let tenant = tenant::repo_to_tenant(repo_root);
         let vault_path = repo_root.join(".brat");
 
         let zkb = if vault_path.join(".zkb").join("zkb.db").exists() {
             info!(tenant = %tenant, path = %vault_path.display(), "opening existing knowledge base");
-            zkb_lib::Zkb::open(&vault_path)
-                .map_err(|e| KbError::ZkbOpen(e.to_string()))?
+            zkb_lib::Zkb::open(&vault_path).map_err(|e| KbError::ZkbOpen(e.to_string()))?
         } else {
             info!(tenant = %tenant, path = %vault_path.display(), "initializing new knowledge base");
             zkb_lib::Zkb::init(&vault_path, zkb_lib::zkb_storage::VaultConfig::default())
@@ -102,11 +100,14 @@ impl KbService {
     /// Ensure a mirror file exists for the given slug.
     /// If the mirror file is missing, fetches the note from SQLite and writes it.
     pub fn ensure_mirror_file(&self, slug: &str) -> Result<std::path::PathBuf, KbError> {
-        let mirror = self.mirror()
+        let mirror = self
+            .mirror()
             .ok_or_else(|| KbError::ZkbOperation("mirror not available".to_string()))?;
         let path = mirror.path_for(slug);
         if !path.exists() {
-            let note = self.zkb.get_note(slug)
+            let note = self
+                .zkb
+                .get_note(slug)
                 .map_err(|e| KbError::NoteNotFound(e.to_string()))?
                 .ok_or_else(|| KbError::NoteNotFound(slug.to_string()))?;
 
@@ -123,7 +124,12 @@ impl KbService {
                 folgezettel_id: note.meta.folgezettel_id.clone(),
             };
 
-            mirror.write_note(&frontmatter, &note.content, zkb_lib::zkb_storage::DriftAction::Overwrite)
+            mirror
+                .write_note(
+                    &frontmatter,
+                    &note.content,
+                    zkb_lib::zkb_storage::DriftAction::Overwrite,
+                )
                 .map_err(|e| KbError::ZkbOperation(format!("Write mirror failed: {}", e)))?;
         }
         Ok(path)
@@ -136,7 +142,11 @@ impl KbService {
         };
         let output = zkb_lib::actions::sync_mirror(self.zkb.vault(), args)
             .map_err(|e| KbError::ZkbOperation(e.to_string()))?;
-        info!(drifted = output.drifted.len(), reconciled = output.reconciled.len(), "synced from filesystem");
+        info!(
+            drifted = output.drifted.len(),
+            reconciled = output.reconciled.len(),
+            "synced from filesystem"
+        );
         Ok(output)
     }
 
@@ -203,10 +213,7 @@ impl KbService {
     // ------------------------------------------------------------------
 
     /// Create a memory note from agent session findings.
-    pub async fn create_memory_note(
-        &self,
-        note: &MemoryNote,
-    ) -> Result<String, KbError> {
+    pub async fn create_memory_note(&self, note: &MemoryNote) -> Result<String, KbError> {
         debug!(title = %note.title, "creating memory note");
         memory::create(&self.zkb, note).await
     }
@@ -258,7 +265,8 @@ impl KbService {
 
     /// Full-text search across all note types (uses SQLite index).
     pub async fn search(&self, query: &str) -> Result<Vec<SearchResult>, KbError> {
-        let results = self.zkb
+        let results = self
+            .zkb
             .search(query, 50)
             .map_err(|e| KbError::ZkbSearch(e.to_string()))?;
 
@@ -303,13 +311,14 @@ mod tests {
         let rt = tokio::runtime::Runtime::new().unwrap();
         rt.block_on(async {
             kb.upsert_product_notes(&[ProductNoteInput {
-                    title: "Test Feature".to_string(),
-                    body: "This is a test feature.".to_string(),
-                    tags: vec!["test".to_string()],
-                    acceptance_criteria: vec!["It works".to_string()],
-                    priority: Some("P1".to_string()),
-                }],
-            ).await.unwrap();
+                title: "Test Feature".to_string(),
+                body: "This is a test feature.".to_string(),
+                tags: vec!["test".to_string()],
+                acceptance_criteria: vec!["It works".to_string()],
+                priority: Some("P1".to_string()),
+            }])
+            .await
+            .unwrap();
         });
 
         // Verify mirror file exists
@@ -324,38 +333,48 @@ mod tests {
         // Hand-edit the mirror file
         let mirror_path = &mirror_files[0].path();
         let original = std::fs::read_to_string(mirror_path).unwrap();
-        let edited = original.replace("This is a test feature.", "This is a hand-edited test feature.");
+        let edited = original.replace(
+            "This is a test feature.",
+            "This is a hand-edited test feature.",
+        );
         let mut f = std::fs::File::create(mirror_path).unwrap();
         f.write_all(edited.as_bytes()).unwrap();
         drop(f);
 
         // Verify filesystem read sees the edit
         let rt = tokio::runtime::Runtime::new().unwrap();
-        let notes = rt.block_on(async {
-            kb.list_product_notes().await.unwrap()
-        });
-        let note = notes.into_iter().find(|n| n.title == "Test Feature").unwrap();
+        let notes = rt.block_on(async { kb.list_product_notes().await.unwrap() });
+        let note = notes
+            .into_iter()
+            .find(|n| n.title == "Test Feature")
+            .unwrap();
         assert_eq!(note.title, "Test Feature");
 
         // Verify get_product_note sees the edit
         let rt = tokio::runtime::Runtime::new().unwrap();
-        let full = rt.block_on(async {
-            kb.get_product_note(&note.slug).await.unwrap()
-        });
-        assert!(full.body.contains("hand-edited"), "filesystem read should reflect hand-edit: got {}", full.body);
+        let full = rt.block_on(async { kb.get_product_note(&note.slug).await.unwrap() });
+        assert!(
+            full.body.contains("hand-edited"),
+            "filesystem read should reflect hand-edit: got {}",
+            full.body
+        );
 
         // Sync from filesystem to SQLite
         let output = kb.sync_from_fs().unwrap();
         assert_eq!(output.strategy, "import");
-        assert!(!output.drifted.is_empty(), "drift should be detected after hand-edit");
-        assert!(!output.reconciled.is_empty(), "hand-edited note should be reconciled");
+        assert!(
+            !output.drifted.is_empty(),
+            "drift should be detected after hand-edit"
+        );
+        assert!(
+            !output.reconciled.is_empty(),
+            "hand-edited note should be reconciled"
+        );
         assert!(output.errors.is_empty(), "no errors during sync");
 
         // Verify SQLite search sees the edit after sync
         let rt = tokio::runtime::Runtime::new().unwrap();
-        let results = rt.block_on(async {
-            kb.search("hand edited").await.unwrap()
-        });
+        let results = rt.block_on(async { kb.search("hand edited").await.unwrap() });
         assert!(
             results.iter().any(|r| r.title == "Test Feature"),
             "search should find hand-edited note after sync"

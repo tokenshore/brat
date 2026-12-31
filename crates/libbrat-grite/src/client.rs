@@ -579,6 +579,7 @@ impl GriteeClient {
     /// such as when creating a worktree that uses the session ID as its name.
     ///
     /// If `session_id` is None, a new ID will be generated.
+    #[allow(clippy::too_many_arguments)]
     pub fn session_create_with_id(
         &self,
         session_id: Option<&str>,
@@ -907,7 +908,8 @@ impl GriteeClient {
             .into_iter()
             .map(|d| TaskDependency {
                 issue_id: d.issue_id,
-                dep_type: DependencyType::from_str(&d.dep_type).unwrap_or(DependencyType::RelatedTo),
+                dep_type: DependencyType::from_str(&d.dep_type)
+                    .unwrap_or(DependencyType::RelatedTo),
                 title: d.title,
             })
             .collect())
@@ -1110,9 +1112,9 @@ impl GriteeClient {
                             );
                         }
                     }
-                    return env
-                        .data
-                        .ok_or_else(|| GriteeError::UnexpectedResponse("missing data in response".into()));
+                    return env.data.ok_or_else(|| {
+                        GriteeError::UnexpectedResponse("missing data in response".into())
+                    });
                 }
                 Err(e) => {
                     if !output.status.success() {

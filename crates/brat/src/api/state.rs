@@ -1,7 +1,7 @@
 //! Shared state for the bratd daemon.
 
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -156,8 +156,8 @@ impl DaemonState {
         }
 
         // Load config
-        let config = BratConfig::load(&config_path)
-            .map_err(|e| format!("Failed to load config: {}", e))?;
+        let config =
+            BratConfig::load(&config_path).map_err(|e| format!("Failed to load config: {}", e))?;
 
         // Create Gritee client
         let gritee = GriteeClient::new(&path);
@@ -224,7 +224,7 @@ pub struct RepoContext {
 }
 
 /// Convert a path to a repo ID (base64 encoded).
-pub fn path_to_repo_id(path: &PathBuf) -> String {
+pub fn path_to_repo_id(path: &Path) -> String {
     use base64::Engine;
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(path.to_string_lossy().as_bytes())
 }
@@ -236,7 +236,7 @@ pub fn repo_id_to_path(repo_id: &str) -> Result<PathBuf, String> {
     let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD
         .decode(repo_id)
         .map_err(|e| format!("Invalid repo ID: {}", e))?;
-    let path_str = String::from_utf8(bytes)
-        .map_err(|e| format!("Invalid UTF-8 in repo ID: {}", e))?;
+    let path_str =
+        String::from_utf8(bytes).map_err(|e| format!("Invalid UTF-8 in repo ID: {}", e))?;
     Ok(PathBuf::from(path_str))
 }

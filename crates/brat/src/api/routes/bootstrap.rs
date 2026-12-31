@@ -63,6 +63,7 @@ async fn bootstrap_status(
 /// Request to trigger bootstrap.
 #[derive(Deserialize, Default)]
 pub struct BootstrapRunRequest {
+    #[allow(dead_code)] // accepted in the request body, not used yet
     /// Max iterations for consistency fix attempts.
     #[serde(default = "default_max_iterations")]
     pub max_iterations: u32,
@@ -86,7 +87,7 @@ pub struct BootstrapRunResponse {
 async fn bootstrap_run(
     State(state): State<DaemonState>,
     Path(repo_id): Path<String>,
-    Json(req): Json<BootstrapRunRequest>,
+    Json(_req): Json<BootstrapRunRequest>,
 ) -> Result<(StatusCode, Json<BootstrapRunResponse>), (StatusCode, Json<ErrorResponse>)> {
     let _ctx = state.get_repo(&repo_id).await.ok_or_else(|| {
         (

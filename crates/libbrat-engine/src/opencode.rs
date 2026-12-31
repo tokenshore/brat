@@ -230,9 +230,9 @@ impl Engine for OpenCodeEngine {
         crate::platform::configure_detached_process(&mut cmd);
 
         // Spawn the process
-        let mut child = cmd.spawn().map_err(|e| {
-            EngineError::SpawnFailed(format!("failed to spawn opencode: {}", e))
-        })?;
+        let mut child = cmd
+            .spawn()
+            .map_err(|e| EngineError::SpawnFailed(format!("failed to spawn opencode: {}", e)))?;
 
         let pid = child.id();
         info!(session_id = %session_id, pid = pid, "opencode process spawned");
@@ -273,13 +273,14 @@ impl Engine for OpenCodeEngine {
     }
 
     async fn send(&self, session: &SessionHandle, input: EngineInput) -> Result<(), EngineError> {
-        let mut sessions = self.sessions.write().map_err(|_| {
-            EngineError::SendFailed("failed to acquire session lock".to_string())
-        })?;
+        let mut sessions = self
+            .sessions
+            .write()
+            .map_err(|_| EngineError::SendFailed("failed to acquire session lock".to_string()))?;
 
-        let state = sessions.get_mut(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get_mut(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         match input {
             EngineInput::Text(text) => {
@@ -298,8 +299,7 @@ impl Engine for OpenCodeEngine {
                 }
             }
             EngineInput::Signal(sig) => {
-                crate::platform::send_signal(state.pid, sig)
-                    .map_err(EngineError::SendFailed)?;
+                crate::platform::send_signal(state.pid, sig).map_err(EngineError::SendFailed)?;
             }
         }
 
@@ -307,13 +307,14 @@ impl Engine for OpenCodeEngine {
     }
 
     async fn tail(&self, session: &SessionHandle, n: usize) -> Result<Vec<String>, EngineError> {
-        let sessions = self.sessions.read().map_err(|_| {
-            EngineError::TailFailed("failed to acquire session lock".to_string())
-        })?;
+        let sessions = self
+            .sessions
+            .read()
+            .map_err(|_| EngineError::TailFailed("failed to acquire session lock".to_string()))?;
 
-        let state = sessions.get(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         let lines = &state.output_lines;
         let start = lines.len().saturating_sub(n);
@@ -321,13 +322,14 @@ impl Engine for OpenCodeEngine {
     }
 
     async fn stop(&self, session: &SessionHandle, how: StopMode) -> Result<(), EngineError> {
-        let mut sessions = self.sessions.write().map_err(|_| {
-            EngineError::StopFailed("failed to acquire session lock".to_string())
-        })?;
+        let mut sessions = self
+            .sessions
+            .write()
+            .map_err(|_| EngineError::StopFailed("failed to acquire session lock".to_string()))?;
 
-        let state = sessions.get_mut(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get_mut(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         match how {
             StopMode::Graceful => {
@@ -387,9 +389,9 @@ impl Engine for OpenCodeEngine {
             EngineError::HealthCheckFailed("failed to acquire session lock".to_string())
         })?;
 
-        let state = sessions.get_mut(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get_mut(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         // Check if process has exited
         match state.child.try_wait() {
@@ -446,8 +448,8 @@ mod tests {
     #[test]
     fn test_build_command_with_model() {
         let engine = OpenCodeEngine::new();
-        let spec = SpawnSpec::new("Fix the bug")
-            .env("OPENCODE_MODEL", "anthropic/claude-3-5-sonnet");
+        let spec =
+            SpawnSpec::new("Fix the bug").env("OPENCODE_MODEL", "anthropic/claude-3-5-sonnet");
         let cmd = engine.build_command(&spec);
         assert!(cmd.contains("--model anthropic/claude-3-5-sonnet"));
     }
@@ -455,8 +457,7 @@ mod tests {
     #[test]
     fn test_build_command_with_files() {
         let engine = OpenCodeEngine::new();
-        let spec = SpawnSpec::new("Refactor these")
-            .env("OPENCODE_FILES", "src/main.rs,src/lib.rs");
+        let spec = SpawnSpec::new("Refactor these").env("OPENCODE_FILES", "src/main.rs,src/lib.rs");
         let cmd = engine.build_command(&spec);
         assert!(cmd.contains("--file src/main.rs"));
         assert!(cmd.contains("--file src/lib.rs"));

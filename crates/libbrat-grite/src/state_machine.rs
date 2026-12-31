@@ -260,12 +260,24 @@ mod tests {
         let sm = StateMachine::<TaskStatus>::new();
 
         // Valid transitions
-        assert!(sm.validate(TaskStatus::Queued, TaskStatus::Running, false).is_ok());
-        assert!(sm.validate(TaskStatus::Running, TaskStatus::Blocked, false).is_ok());
-        assert!(sm.validate(TaskStatus::Running, TaskStatus::NeedsReview, false).is_ok());
-        assert!(sm.validate(TaskStatus::Blocked, TaskStatus::Running, false).is_ok());
-        assert!(sm.validate(TaskStatus::NeedsReview, TaskStatus::Merged, false).is_ok());
-        assert!(sm.validate(TaskStatus::NeedsReview, TaskStatus::Blocked, false).is_ok());
+        assert!(sm
+            .validate(TaskStatus::Queued, TaskStatus::Running, false)
+            .is_ok());
+        assert!(sm
+            .validate(TaskStatus::Running, TaskStatus::Blocked, false)
+            .is_ok());
+        assert!(sm
+            .validate(TaskStatus::Running, TaskStatus::NeedsReview, false)
+            .is_ok());
+        assert!(sm
+            .validate(TaskStatus::Blocked, TaskStatus::Running, false)
+            .is_ok());
+        assert!(sm
+            .validate(TaskStatus::NeedsReview, TaskStatus::Merged, false)
+            .is_ok());
+        assert!(sm
+            .validate(TaskStatus::NeedsReview, TaskStatus::Blocked, false)
+            .is_ok());
     }
 
     #[test]
@@ -273,12 +285,20 @@ mod tests {
         let sm = StateMachine::<TaskStatus>::new();
 
         // Invalid: cannot skip states
-        assert!(sm.validate(TaskStatus::Queued, TaskStatus::NeedsReview, false).is_err());
-        assert!(sm.validate(TaskStatus::Queued, TaskStatus::Merged, false).is_err());
+        assert!(sm
+            .validate(TaskStatus::Queued, TaskStatus::NeedsReview, false)
+            .is_err());
+        assert!(sm
+            .validate(TaskStatus::Queued, TaskStatus::Merged, false)
+            .is_err());
 
         // Invalid: cannot go backward (except blocked -> running)
-        assert!(sm.validate(TaskStatus::Running, TaskStatus::Queued, false).is_err());
-        assert!(sm.validate(TaskStatus::NeedsReview, TaskStatus::Running, false).is_err());
+        assert!(sm
+            .validate(TaskStatus::Running, TaskStatus::Queued, false)
+            .is_err());
+        assert!(sm
+            .validate(TaskStatus::NeedsReview, TaskStatus::Running, false)
+            .is_err());
     }
 
     #[test]
@@ -301,11 +321,15 @@ mod tests {
         let sm = StateMachine::<TaskStatus>::new();
 
         // Cannot transition out of Merged
-        let err = sm.validate(TaskStatus::Merged, TaskStatus::Running, false).unwrap_err();
+        let err = sm
+            .validate(TaskStatus::Merged, TaskStatus::Running, false)
+            .unwrap_err();
         assert!(err.reason.contains("terminal state"));
 
         // Cannot transition out of Dropped
-        let err = sm.validate(TaskStatus::Dropped, TaskStatus::Running, false).unwrap_err();
+        let err = sm
+            .validate(TaskStatus::Dropped, TaskStatus::Running, false)
+            .unwrap_err();
         assert!(err.reason.contains("terminal state"));
     }
 
@@ -345,9 +369,15 @@ mod tests {
     fn test_valid_session_transitions() {
         let sm = StateMachine::<SessionStatus>::new();
 
-        assert!(sm.validate(SessionStatus::Spawned, SessionStatus::Ready, false).is_ok());
-        assert!(sm.validate(SessionStatus::Ready, SessionStatus::Running, false).is_ok());
-        assert!(sm.validate(SessionStatus::Running, SessionStatus::Handoff, false).is_ok());
+        assert!(sm
+            .validate(SessionStatus::Spawned, SessionStatus::Ready, false)
+            .is_ok());
+        assert!(sm
+            .validate(SessionStatus::Ready, SessionStatus::Running, false)
+            .is_ok());
+        assert!(sm
+            .validate(SessionStatus::Running, SessionStatus::Handoff, false)
+            .is_ok());
     }
 
     #[test]
@@ -370,7 +400,9 @@ mod tests {
         let sm = StateMachine::<SessionStatus>::new();
 
         // Cannot transition out of Exit
-        let err = sm.validate(SessionStatus::Exit, SessionStatus::Running, false).unwrap_err();
+        let err = sm
+            .validate(SessionStatus::Exit, SessionStatus::Running, false)
+            .unwrap_err();
         assert!(err.reason.contains("terminal state"));
     }
 
@@ -379,18 +411,28 @@ mod tests {
         let sm = StateMachine::<SessionStatus>::new();
 
         // Cannot skip states
-        assert!(sm.validate(SessionStatus::Spawned, SessionStatus::Running, false).is_err());
-        assert!(sm.validate(SessionStatus::Ready, SessionStatus::Handoff, false).is_err());
+        assert!(sm
+            .validate(SessionStatus::Spawned, SessionStatus::Running, false)
+            .is_err());
+        assert!(sm
+            .validate(SessionStatus::Ready, SessionStatus::Handoff, false)
+            .is_err());
 
         // Cannot go backward
-        assert!(sm.validate(SessionStatus::Running, SessionStatus::Ready, false).is_err());
-        assert!(sm.validate(SessionStatus::Handoff, SessionStatus::Running, false).is_err());
+        assert!(sm
+            .validate(SessionStatus::Running, SessionStatus::Ready, false)
+            .is_err());
+        assert!(sm
+            .validate(SessionStatus::Handoff, SessionStatus::Running, false)
+            .is_err());
     }
 
     #[test]
     fn test_transition_error_display() {
         let sm = StateMachine::<TaskStatus>::new();
-        let err = sm.validate(TaskStatus::Queued, TaskStatus::Merged, false).unwrap_err();
+        let err = sm
+            .validate(TaskStatus::Queued, TaskStatus::Merged, false)
+            .unwrap_err();
         let msg = err.to_string();
         assert!(msg.contains("queued"));
         assert!(msg.contains("merged"));

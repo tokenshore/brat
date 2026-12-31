@@ -1,6 +1,9 @@
 //! Knowledge base command handlers.
 
-use crate::cli::{Cli, KbCommand, KbSearchArgs, KbProductArgs, KbArchitectureArgs, KbScoreArgs, KbInconsistenciesArgs, KbCheckArgs, KbEditArgs};
+use crate::cli::{
+    Cli, KbArchitectureArgs, KbCheckArgs, KbCommand, KbEditArgs, KbInconsistenciesArgs,
+    KbProductArgs, KbScoreArgs, KbSearchArgs,
+};
 use crate::context::BratContext;
 use crate::error::BratError;
 use crate::output::{output_success, print_human};
@@ -42,7 +45,8 @@ fn run_search(cli: &Cli, args: &KbSearchArgs) -> Result<(), BratError> {
         rt.block_on(async {
             let kb = libbrat_kb::KbService::open(&repo_root)
                 .map_err(|e| BratError::Other(format!("KB open failed: {}", e)))?;
-            kb.search(&query).await
+            kb.search(&query)
+                .await
                 .map_err(|e| BratError::Other(format!("Search failed: {}", e)))
         })
     })?;
@@ -53,14 +57,23 @@ fn run_search(cli: &Cli, args: &KbSearchArgs) -> Result<(), BratError> {
             query: String,
             results: Vec<libbrat_kb::SearchResult>,
         }
-        output_success(cli, Output {
-            query: args.query.clone(),
-            results,
-        });
+        output_success(
+            cli,
+            Output {
+                query: args.query.clone(),
+                results,
+            },
+        );
     } else {
-        print_human(cli, &format!("Found {} results for '{}'", results.len(), args.query));
+        print_human(
+            cli,
+            &format!("Found {} results for '{}'", results.len(), args.query),
+        );
         for r in results {
-            print_human(cli, &format!("  [{}] {} (score: {:.2})", r.note_type, r.title, r.score));
+            print_human(
+                cli,
+                &format!("  [{}] {} (score: {:.2})", r.note_type, r.title, r.score),
+            );
         }
     }
 
@@ -78,7 +91,8 @@ fn run_product(cli: &Cli, _args: &KbProductArgs) -> Result<(), BratError> {
         rt.block_on(async {
             let kb = libbrat_kb::KbService::open(&repo_root)
                 .map_err(|e| BratError::Other(format!("KB open failed: {}", e)))?;
-            kb.list_product_notes().await
+            kb.list_product_notes()
+                .await
                 .map_err(|e| BratError::Other(format!("List product notes failed: {}", e)))
         })
     })?;
@@ -110,7 +124,8 @@ fn run_architecture(cli: &Cli, _args: &KbArchitectureArgs) -> Result<(), BratErr
         rt.block_on(async {
             let kb = libbrat_kb::KbService::open(&repo_root)
                 .map_err(|e| BratError::Other(format!("KB open failed: {}", e)))?;
-            kb.list_architecture_notes().await
+            kb.list_architecture_notes()
+                .await
                 .map_err(|e| BratError::Other(format!("List architecture notes failed: {}", e)))
         })
     })?;
@@ -142,7 +157,8 @@ fn run_score(cli: &Cli, _args: &KbScoreArgs) -> Result<(), BratError> {
         rt.block_on(async {
             let kb = libbrat_kb::KbService::open(&repo_root)
                 .map_err(|e| BratError::Other(format!("KB open failed: {}", e)))?;
-            kb.run_consistency_check().await
+            kb.run_consistency_check()
+                .await
                 .map_err(|e| BratError::Other(format!("Consistency check failed: {}", e)))
         })
     })?;
@@ -157,18 +173,33 @@ fn run_score(cli: &Cli, _args: &KbScoreArgs) -> Result<(), BratError> {
             test_feature_coverage: f64,
             doc_component_parity: f64,
         }
-        output_success(cli, Output {
-            score: check.score(),
-            product_arch_coverage: check.product_arch_coverage,
-            arch_product_traceability: check.arch_product_traceability,
-            file_component_mapping: check.file_component_mapping,
-            test_feature_coverage: check.test_feature_coverage,
-            doc_component_parity: check.doc_component_parity,
-        });
+        output_success(
+            cli,
+            Output {
+                score: check.score(),
+                product_arch_coverage: check.product_arch_coverage,
+                arch_product_traceability: check.arch_product_traceability,
+                file_component_mapping: check.file_component_mapping,
+                test_feature_coverage: check.test_feature_coverage,
+                doc_component_parity: check.doc_component_parity,
+            },
+        );
     } else {
         print_human(cli, &format!("Consistency score: {}", check.score()));
-        print_human(cli, &format!("  Product→Arch coverage: {:.0}%", check.product_arch_coverage * 100.0));
-        print_human(cli, &format!("  Arch→Product traceability: {:.0}%", check.arch_product_traceability * 100.0));
+        print_human(
+            cli,
+            &format!(
+                "  Product→Arch coverage: {:.0}%",
+                check.product_arch_coverage * 100.0
+            ),
+        );
+        print_human(
+            cli,
+            &format!(
+                "  Arch→Product traceability: {:.0}%",
+                check.arch_product_traceability * 100.0
+            ),
+        );
     }
 
     Ok(())
@@ -185,7 +216,8 @@ fn run_inconsistencies(cli: &Cli, _args: &KbInconsistenciesArgs) -> Result<(), B
         rt.block_on(async {
             let kb = libbrat_kb::KbService::open(&repo_root)
                 .map_err(|e| BratError::Other(format!("KB open failed: {}", e)))?;
-            kb.list_inconsistencies().await
+            kb.list_inconsistencies()
+                .await
                 .map_err(|e| BratError::Other(format!("List inconsistencies failed: {}", e)))
         })
     })?;
@@ -197,9 +229,15 @@ fn run_inconsistencies(cli: &Cli, _args: &KbInconsistenciesArgs) -> Result<(), B
         }
         output_success(cli, Output { inconsistencies });
     } else {
-        print_human(cli, &format!("Found {} inconsistencies", inconsistencies.len()));
+        print_human(
+            cli,
+            &format!("Found {} inconsistencies", inconsistencies.len()),
+        );
         for i in inconsistencies {
-            print_human(cli, &format!("  [{:?}] {:?} — {}", i.severity, i.kind, i.description));
+            print_human(
+                cli,
+                &format!("  [{:?}] {:?} — {}", i.severity, i.kind, i.description),
+            );
         }
     }
 
@@ -221,12 +259,15 @@ fn run_check(cli: &Cli, args: &KbCheckArgs) -> Result<(), BratError> {
     })?;
 
     if !cli.json {
-        print_human(cli, &format!(
-            "Sync complete: {} drifted, {} reconciled, {} errors",
-            sync_output.drifted.len(),
-            sync_output.reconciled.len(),
-            sync_output.errors.len()
-        ));
+        print_human(
+            cli,
+            &format!(
+                "Sync complete: {} drifted, {} reconciled, {} errors",
+                sync_output.drifted.len(),
+                sync_output.reconciled.len(),
+                sync_output.errors.len()
+            ),
+        );
         if !sync_output.drifted.is_empty() {
             for slug in &sync_output.drifted {
                 print_human(cli, &format!("  drifted: {}", slug));
@@ -248,7 +289,8 @@ fn run_check(cli: &Cli, args: &KbCheckArgs) -> Result<(), BratError> {
         rt.block_on(async {
             let kb = libbrat_kb::KbService::open(&repo_root)
                 .map_err(|e| BratError::Other(format!("KB open failed: {}", e)))?;
-            kb.run_consistency_check().await
+            kb.run_consistency_check()
+                .await
                 .map_err(|e| BratError::Other(format!("Consistency check failed: {}", e)))
         })
     })?;
@@ -268,27 +310,36 @@ fn run_check(cli: &Cli, args: &KbCheckArgs) -> Result<(), BratError> {
             doc_component_parity: f64,
             inconsistencies: Vec<libbrat_kb::Inconsistency>,
         }
-        output_success(cli, Output {
-            sync_strategy: sync_output.strategy,
-            drifted: sync_output.drifted,
-            reconciled: sync_output.reconciled,
-            errors: sync_output.errors,
-            score: check.score(),
-            product_arch_coverage: check.product_arch_coverage,
-            arch_product_traceability: check.arch_product_traceability,
-            file_component_mapping: check.file_component_mapping,
-            test_feature_coverage: check.test_feature_coverage,
-            doc_component_parity: check.doc_component_parity,
-            inconsistencies: check.inconsistencies.clone(),
-        });
+        output_success(
+            cli,
+            Output {
+                sync_strategy: sync_output.strategy,
+                drifted: sync_output.drifted,
+                reconciled: sync_output.reconciled,
+                errors: sync_output.errors,
+                score: check.score(),
+                product_arch_coverage: check.product_arch_coverage,
+                arch_product_traceability: check.arch_product_traceability,
+                file_component_mapping: check.file_component_mapping,
+                test_feature_coverage: check.test_feature_coverage,
+                doc_component_parity: check.doc_component_parity,
+                inconsistencies: check.inconsistencies.clone(),
+            },
+        );
     } else {
         print_human(cli, &format!("Consistency score: {}", check.score()));
         if check.inconsistencies.is_empty() {
             print_human(cli, "KB is consistent.");
         } else {
-            print_human(cli, &format!("Found {} inconsistencies:", check.inconsistencies.len()));
+            print_human(
+                cli,
+                &format!("Found {} inconsistencies:", check.inconsistencies.len()),
+            );
             for i in &check.inconsistencies {
-                print_human(cli, &format!("  [{:?}] {:?} — {}", i.severity, i.kind, i.description));
+                print_human(
+                    cli,
+                    &format!("  [{:?}] {:?} — {}", i.severity, i.kind, i.description),
+                );
             }
         }
     }
@@ -298,7 +349,8 @@ fn run_check(cli: &Cli, args: &KbCheckArgs) -> Result<(), BratError> {
         if check.score() < threshold {
             return Err(BratError::Other(format!(
                 "consistency score {} below threshold {}",
-                check.score(), threshold
+                check.score(),
+                threshold
             )));
         }
     }
@@ -318,7 +370,8 @@ fn run_edit(cli: &Cli, args: &KbEditArgs) -> Result<(), BratError> {
         let kb = libbrat_kb::KbService::open(&repo_root)
             .map_err(|e| BratError::Other(format!("KB open failed: {}", e)))?;
 
-        let path = kb.ensure_mirror_file(&slug)
+        let path = kb
+            .ensure_mirror_file(&slug)
             .map_err(|e| BratError::Other(format!("{}", e)))?;
 
         // Spawn $EDITOR
@@ -333,14 +386,18 @@ fn run_edit(cli: &Cli, args: &KbEditArgs) -> Result<(), BratError> {
         let status = std::process::Command::new(&editor)
             .arg(&path)
             .status()
-            .map_err(|e| BratError::Io(e))?;
+            .map_err(BratError::Io)?;
 
         if !status.success() {
-            return Err(BratError::Other(format!("editor exited with code {:?}", status.code())));
+            return Err(BratError::Other(format!(
+                "editor exited with code {:?}",
+                status.code()
+            )));
         }
 
         // Sync from filesystem back into SQLite
-        let sync_output = kb.sync_from_fs()
+        let sync_output = kb
+            .sync_from_fs()
             .map_err(|e| BratError::Other(format!("Sync failed: {}", e)))?;
 
         if !json {
@@ -356,7 +413,8 @@ fn run_edit(cli: &Cli, args: &KbEditArgs) -> Result<(), BratError> {
             let rt = tokio::runtime::Runtime::new()
                 .map_err(|e| BratError::Other(format!("Runtime creation failed: {}", e)))?;
             let check = rt.block_on(async {
-                kb.run_consistency_check().await
+                kb.run_consistency_check()
+                    .await
                     .map_err(|e| BratError::Other(format!("Consistency check failed: {}", e)))
             })?;
 

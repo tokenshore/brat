@@ -10,4 +10,3 @@ pub mod state;
 pub mod watcher;
 
 pub use server::run_server;
-pub use state::DaemonState;

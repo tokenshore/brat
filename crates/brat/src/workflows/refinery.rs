@@ -218,10 +218,9 @@ impl RefineryWorkflow {
                 Err(e) => {
                     result.failed += 1;
                     self.merging.retain(|id| id != &task.task_id);
-                    result.errors.push(format!(
-                        "Merge failed for {}: {}",
-                        task.task_id, e
-                    ));
+                    result
+                        .errors
+                        .push(format!("Merge failed for {}: {}", task.task_id, e));
                 }
             }
         }
@@ -282,10 +281,8 @@ impl RefineryWorkflow {
             Err(e) => {
                 // Check failed - mark as failed
                 self.set_merge_label(&task.gritee_issue_id, merge_labels::FAILED)?;
-                self.gritee.issue_comment(
-                    &task.gritee_issue_id,
-                    &format!("Merge blocked: {}", e),
-                )?;
+                self.gritee
+                    .issue_comment(&task.gritee_issue_id, &format!("Merge blocked: {}", e))?;
                 return Err(e);
             }
         }
@@ -293,15 +290,16 @@ impl RefineryWorkflow {
         // Acquire repo-wide lock before git operations (TTL = 10 minutes)
         let lock_resource = "repo:global".to_string();
         let ttl_ms = 10 * 60 * 1000;
-        let acquired_locks = match self.lock_helper.acquire_locks(&[lock_resource.clone()], ttl_ms) {
+        let acquired_locks = match self
+            .lock_helper
+            .acquire_locks(std::slice::from_ref(&lock_resource), ttl_ms)
+        {
             Ok(locks) => locks,
             Err(e) => {
                 // Lock acquisition failed - skip this task for now, will retry next cycle
                 self.set_merge_label(&task.gritee_issue_id, merge_labels::QUEUED)?;
-                self.gritee.issue_comment(
-                    &task.gritee_issue_id,
-                    &format!("Merge deferred: {}", e),
-                )?;
+                self.gritee
+                    .issue_comment(&task.gritee_issue_id, &format!("Merge deferred: {}", e))?;
                 return Err(e);
             }
         };
@@ -332,14 +330,20 @@ impl RefineryWorkflow {
                         self.gritee.issue_comment(&task.gritee_issue_id, &comment)?;
 
                         // Update task status to Merged
-                        self.gritee.task_update_status(&task.task_id, TaskStatus::Merged)?;
+                        self.gritee
+                            .task_update_status(&task.task_id, TaskStatus::Merged)?;
 
                         // Clear retry schedule if any
                         self.retry_schedules.remove(&task.task_id);
 
                         // Emit merge completed event
-                        self.event_emitter.merge_completed(&task.task_id, &commit_sha, &branch);
-                        self.event_emitter.task_updated(&task.task_id, "merged", Some(&task.convoy_id));
+                        self.event_emitter
+                            .merge_completed(&task.task_id, &commit_sha, &branch);
+                        self.event_emitter.task_updated(
+                            &task.task_id,
+                            "merged",
+                            Some(&task.convoy_id),
+                        );
 
                         MergeOutcome::Success(commit_sha)
                     }
@@ -361,7 +365,8 @@ impl RefineryWorkflow {
                 self.gritee.issue_comment(&task.gritee_issue_id, &comment)?;
 
                 // Emit merge failed event
-                self.event_emitter.merge_failed(&task.task_id, &e.to_string(), attempt);
+                self.event_emitter
+                    .merge_failed(&task.task_id, &e.to_string(), attempt);
 
                 MergeOutcome::Failed
             }
@@ -396,13 +401,8 @@ impl RefineryWorkflow {
         let retry_at = chrono::Utc::now().timestamp() + backoff_secs;
 
         // Store retry schedule
-        self.retry_schedules.insert(
-            task.task_id.clone(),
-            RetryInfo {
-                retry_at,
-                attempt,
-            },
-        );
+        self.retry_schedules
+            .insert(task.task_id.clone(), RetryInfo { retry_at, attempt });
 
         // Update label to retry-pending
         self.set_merge_label(&task.gritee_issue_id, merge_labels::RETRY_PENDING)?;
@@ -419,8 +419,10 @@ impl RefineryWorkflow {
         self.gritee.issue_comment(&task.gritee_issue_id, &comment)?;
 
         // Emit rollback and retry scheduled events
-        self.event_emitter.merge_rolled_back(&task.task_id, pre_merge_sha, reason);
-        self.event_emitter.merge_retry_scheduled(&task.task_id, &retry_time, attempt);
+        self.event_emitter
+            .merge_rolled_back(&task.task_id, pre_merge_sha, reason);
+        self.event_emitter
+            .merge_retry_scheduled(&task.task_id, &retry_time, attempt);
 
         Ok(())
     }
@@ -536,9 +538,7 @@ impl RefineryWorkflow {
         if rebase_result.is_err() {
             // Abort rebase on conflict
             let _ = self.run_git(&["rebase", "--abort"]);
-            return Err(WorkflowError::GitFailed(
-                "rebase conflict".to_string(),
-            ));
+            return Err(WorkflowError::GitFailed("rebase conflict".to_string()));
         }
 
         // Fast-forward merge

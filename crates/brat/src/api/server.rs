@@ -61,7 +61,10 @@ pub fn build_router(state: DaemonState) -> Router {
 
     Router::new()
         .nest("/api/v1", routes::api_routes())
-        .layer(middleware::from_fn_with_state(state.clone(), activity_tracker))
+        .layer(middleware::from_fn_with_state(
+            state.clone(),
+            activity_tracker,
+        ))
         .layer(cors)
         .layer(TraceLayer::new_for_http())
         .with_state(state)

@@ -162,11 +162,7 @@ fn run_status(cli: &Cli, args: &LockStatusArgs) -> Result<(), BratError> {
             output.conflicts.push(LockConflict {
                 resource: resource.clone(),
                 holders: owners.clone(),
-                summary: format!(
-                    "Resource '{}' locked by {} actors",
-                    resource,
-                    owners.len()
-                ),
+                summary: format!("Resource '{}' locked by {} actors", resource, owners.len()),
             });
         }
     }

@@ -183,10 +183,7 @@ impl WorkflowTemplate {
         if let Some(ref synthesis) = self.synthesis {
             for dep in &synthesis.depends_on {
                 if !self.legs.iter().any(|l| &l.id == dep) {
-                    return Err(format!(
-                        "synthesis depends on unknown leg '{}'",
-                        dep
-                    ));
+                    return Err(format!("synthesis depends on unknown leg '{}'", dep));
                 }
             }
         }

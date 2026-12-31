@@ -33,6 +33,7 @@ impl TestRepo {
     ///
     /// The repository is created in a subdirectory of the temp dir
     /// to allow worktrees to be created as siblings.
+    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         let dir = TempDir::new().expect("create temp dir");
         // Create repo in a subdirectory so worktrees can be siblings
@@ -53,7 +54,11 @@ impl TestRepo {
         run_cmd_expect(&path, "gritee", &["init", "--no-daemon", "--no-agents-md"]);
 
         // Initialize brat (no daemon, no tmux, no agents.md for isolated testing)
-        run_cmd_expect(&path, brat_bin().to_str().unwrap(), &["init", "--no-daemon", "--no-tmux", "--no-agents-md"]);
+        run_cmd_expect(
+            &path,
+            brat_bin().to_str().unwrap(),
+            &["init", "--no-daemon", "--no-tmux", "--no-agents-md"],
+        );
 
         // Add .brat/ and AGENTS.md to gitignore so they don't show as untracked
         std::fs::write(path.join(".gitignore"), ".brat/\nAGENTS.md\n").unwrap();
@@ -208,13 +213,7 @@ impl TestRepo {
     pub fn add_worktree(&self, branch: &str) -> PathBuf {
         // Create worktree outside the main repo (in parent directory)
         let wt_path = self.path.parent().unwrap().join(format!("wt-{}", branch));
-        self.git_expect(&[
-            "worktree",
-            "add",
-            wt_path.to_str().unwrap(),
-            "-b",
-            branch,
-        ]);
+        self.git_expect(&["worktree", "add", wt_path.to_str().unwrap(), "-b", branch]);
         wt_path
     }
 
@@ -254,4 +253,16 @@ pub fn run_cmd_expect(dir: &PathBuf, cmd: &str, args: &[&str]) -> Output {
         String::from_utf8_lossy(&output.stderr)
     );
     output
+}
+
+/// Returns true (and logs why) when the `gritee` CLI is not on PATH.
+///
+/// These tests drive the real `gritee` binary; CI runners do not have it
+/// installed, so the tests skip there instead of failing.
+pub fn skip_without_gritee() -> bool {
+    if Command::new("gritee").arg("--version").output().is_ok() {
+        return false;
+    }
+    eprintln!("skipping: gritee CLI not found on PATH");
+    true
 }

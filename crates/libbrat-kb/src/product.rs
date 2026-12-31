@@ -45,10 +45,7 @@ pub struct ProductNoteSummary {
 }
 
 /// Upsert a product note into zkb (writes SQLite + mirror).
-pub async fn upsert(
-    zkb: &zkb_lib::Zkb,
-    input: &ProductNoteInput,
-) -> Result<String, KbError> {
+pub async fn upsert(zkb: &zkb_lib::Zkb, input: &ProductNoteInput) -> Result<String, KbError> {
     let tags = input
         .tags
         .iter()
@@ -107,7 +104,9 @@ pub async fn list(
                 }
                 match m.read_file(&slug) {
                     Ok(Some((yaml, _body))) => {
-                        if let Ok(fm) = serde_yaml::from_str::<zkb_lib::zkb_storage::MirrorFrontmatter>(&yaml) {
+                        if let Ok(fm) =
+                            serde_yaml::from_str::<zkb_lib::zkb_storage::MirrorFrontmatter>(&yaml)
+                        {
                             if fm.tags.contains(&"product".to_string()) {
                                 results.push(ProductNoteSummary {
                                     id: fm.id,

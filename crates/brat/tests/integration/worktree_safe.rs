@@ -10,10 +10,13 @@
 
 use std::process::Command;
 
-use super::helpers::TestRepo;
+use super::helpers::{skip_without_gritee, TestRepo};
 
 #[test]
 fn test_worktree_safe_metadata() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Verify initial state is clean
@@ -60,6 +63,9 @@ fn test_worktree_safe_metadata() {
 
 #[test]
 fn test_multiple_worktree_operations() {
+    if skip_without_gritee() {
+        return;
+    }
     let repo = TestRepo::new();
 
     // Create two worktrees
@@ -77,7 +83,7 @@ fn test_multiple_worktree_operations() {
             .args(["status", "--porcelain"])
             .current_dir(path)
             .output()
-            .expect(&format!("run git status in {}", name));
+            .unwrap_or_else(|_| panic!("run git status in {}", name));
         let status_str = String::from_utf8_lossy(&git_status.stdout);
         assert!(
             status_str.trim().is_empty(),

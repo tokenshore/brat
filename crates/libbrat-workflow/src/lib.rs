@@ -42,6 +42,4 @@ mod schema;
 pub use error::WorkflowError;
 pub use executor::{WorkflowExecutor, WorkflowInstance};
 pub use parser::WorkflowParser;
-pub use schema::{
-    InputSpec, LegSpec, StepSpec, SynthesisSpec, WorkflowTemplate, WorkflowType,
-};
+pub use schema::{InputSpec, LegSpec, StepSpec, SynthesisSpec, WorkflowTemplate, WorkflowType};

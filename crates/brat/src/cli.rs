@@ -525,7 +525,10 @@ pub struct WorkflowRunArgs {
 fn parse_var(s: &str) -> Result<(String, String), String> {
     let parts: Vec<&str> = s.splitn(2, '=').collect();
     if parts.len() != 2 {
-        return Err(format!("invalid variable format '{}', expected key=value", s));
+        return Err(format!(
+            "invalid variable format '{}', expected key=value",
+            s
+        ));
     }
     Ok((parts[0].to_string(), parts[1].to_string()))
 }

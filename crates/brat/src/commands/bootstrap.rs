@@ -1,6 +1,6 @@
 //! Bootstrap command handlers.
 
-use crate::cli::{Cli, BootstrapCommand, BootstrapRunArgs};
+use crate::cli::{BootstrapCommand, BootstrapRunArgs, Cli};
 use crate::context::BratContext;
 use crate::error::BratError;
 use crate::output::{output_success, print_human};
@@ -28,12 +28,15 @@ fn run_bootstrap(cli: &Cli, args: &BootstrapRunArgs) -> Result<(), BratError> {
             iterations: u32,
             inconsistencies: Vec<String>,
         }
-        output_success(cli, Output {
-            consistent: false,
-            score: 0,
-            iterations: 0,
-            inconsistencies: vec![],
-        });
+        output_success(
+            cli,
+            Output {
+                consistent: false,
+                score: 0,
+                iterations: 0,
+                inconsistencies: vec![],
+            },
+        );
     } else {
         print_human(cli, "Bootstrap integration pending.");
     }

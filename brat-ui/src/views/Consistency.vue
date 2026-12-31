@@ -49,7 +49,7 @@ function severityColor(sev: string): string {
     medium: 'bg-amber-100 text-amber-800',
     high: 'bg-red-100 text-red-800',
   };
-  return map[sev] || map.low;
+  return map[sev] ?? map.low!;
 }
 
 function kindLabel(kind: string): string {

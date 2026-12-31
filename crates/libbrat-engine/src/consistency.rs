@@ -71,16 +71,16 @@ pub async fn check(
 
     // Dimension 1: Product-Architecture coverage
     let product_titles: Vec<String> = product.iter().map(|p| p.title.clone()).collect();
-    let arch_components: Vec<String> = arch
-        .iter()
-        .flat_map(|a| a.components.clone())
-        .collect();
+    let arch_components: Vec<String> = arch.iter().flat_map(|a| a.components.clone()).collect();
 
     let mut missing_arch = Vec::new();
     for prod in product {
         let has_arch = arch.iter().any(|a| {
             a.body.contains(&prod.title)
-                || prod.title.split(' ').any(|word| a.components.contains(&word.to_lowercase()))
+                || prod
+                    .title
+                    .split(' ')
+                    .any(|word| a.components.contains(&word.to_lowercase()))
         });
         if !has_arch {
             missing_arch.push(prod.title.clone());
@@ -115,7 +115,9 @@ pub async fn check(
     for comp in &arch_components {
         let has_product = product_titles.iter().any(|p| {
             p.to_lowercase().contains(&comp.to_lowercase())
-                || comp.to_lowercase().contains(&p.to_lowercase().split(' ').next().unwrap_or(""))
+                || comp
+                    .to_lowercase()
+                    .contains(p.to_lowercase().split(' ').next().unwrap_or(""))
         });
         if !has_product {
             orphan_comp.push(comp.clone());
@@ -138,10 +140,7 @@ pub async fn check(
             ),
             affected_product: Vec::new(),
             affected_architecture: vec![comp.clone()],
-            suggested_fix: format!(
-                "Link '{}' to a product feature or remove if obsolete",
-                comp
-            ),
+            suggested_fix: format!("Link '{}' to a product feature or remove if obsolete", comp),
         });
     }
 

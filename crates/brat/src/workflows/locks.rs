@@ -10,11 +10,12 @@ use libbrat_grite::GriteeClient;
 use super::error::WorkflowError;
 
 /// Lock policy controlling how lock conflicts are handled.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LockPolicy {
     /// No lock enforcement - skip lock acquisition entirely.
     Off,
     /// Warn on lock conflicts but continue.
+    #[default]
     Warn,
     /// Block operations if lock cannot be acquired.
     Require,
@@ -29,12 +30,6 @@ impl LockPolicy {
             "require" => Some(LockPolicy::Require),
             _ => None,
         }
-    }
-}
-
-impl Default for LockPolicy {
-    fn default() -> Self {
-        LockPolicy::Warn
     }
 }
 
@@ -117,10 +112,7 @@ impl LockHelper {
                         )));
                     }
                     // policy=Warn: log warning and continue
-                    eprintln!(
-                        "Warning: Lock acquisition failed for {}: {}",
-                        resource, e
-                    );
+                    eprintln!("Warning: Lock acquisition failed for {}: {}", resource, e);
                 }
             }
         }

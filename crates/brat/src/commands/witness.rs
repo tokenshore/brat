@@ -108,7 +108,10 @@ async fn run_witness(cli: &Cli, args: &WitnessRunArgs) -> Result<(), BratError> 
         }
         "opencode" => {
             if !cli.quiet && !cli.json {
-                print_human(cli, "Using OpenCode engine (open source Claude Code alternative)");
+                print_human(
+                    cli,
+                    "Using OpenCode engine (open source Claude Code alternative)",
+                );
             }
             let engine = OpenCodeEngine::new();
             let workflow = WitnessWorkflow::new(witness_config, gritee, engine, worktree_manager);

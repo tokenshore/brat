@@ -127,12 +127,12 @@ impl AiderEngine {
         }
 
         // Restore chat history if requested
-        if spec.env.get("AIDER_RESTORE_HISTORY").is_some() {
+        if spec.env.contains_key("AIDER_RESTORE_HISTORY") {
             cmd.push_str(" --restore-chat-history");
         }
 
         // Disable git if requested
-        if spec.env.get("AIDER_NO_GIT").is_some() {
+        if spec.env.contains_key("AIDER_NO_GIT") {
             cmd.push_str(" --no-git");
         }
 
@@ -223,9 +223,9 @@ impl Engine for AiderEngine {
         crate::platform::configure_detached_process(&mut cmd);
 
         // Spawn the process
-        let mut child = cmd.spawn().map_err(|e| {
-            EngineError::SpawnFailed(format!("failed to spawn aider: {}", e))
-        })?;
+        let mut child = cmd
+            .spawn()
+            .map_err(|e| EngineError::SpawnFailed(format!("failed to spawn aider: {}", e)))?;
 
         let pid = child.id();
         info!(session_id = %session_id, pid = pid, "aider process spawned");
@@ -266,13 +266,14 @@ impl Engine for AiderEngine {
     }
 
     async fn send(&self, session: &SessionHandle, input: EngineInput) -> Result<(), EngineError> {
-        let mut sessions = self.sessions.write().map_err(|_| {
-            EngineError::SendFailed("failed to acquire session lock".to_string())
-        })?;
+        let mut sessions = self
+            .sessions
+            .write()
+            .map_err(|_| EngineError::SendFailed("failed to acquire session lock".to_string()))?;
 
-        let state = sessions.get_mut(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get_mut(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         match input {
             EngineInput::Text(text) => {
@@ -291,8 +292,7 @@ impl Engine for AiderEngine {
                 }
             }
             EngineInput::Signal(sig) => {
-                crate::platform::send_signal(state.pid, sig)
-                    .map_err(EngineError::SendFailed)?;
+                crate::platform::send_signal(state.pid, sig).map_err(EngineError::SendFailed)?;
             }
         }
 
@@ -300,13 +300,14 @@ impl Engine for AiderEngine {
     }
 
     async fn tail(&self, session: &SessionHandle, n: usize) -> Result<Vec<String>, EngineError> {
-        let sessions = self.sessions.read().map_err(|_| {
-            EngineError::TailFailed("failed to acquire session lock".to_string())
-        })?;
+        let sessions = self
+            .sessions
+            .read()
+            .map_err(|_| EngineError::TailFailed("failed to acquire session lock".to_string()))?;
 
-        let state = sessions.get(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         let lines = &state.output_lines;
         let start = lines.len().saturating_sub(n);
@@ -314,13 +315,14 @@ impl Engine for AiderEngine {
     }
 
     async fn stop(&self, session: &SessionHandle, how: StopMode) -> Result<(), EngineError> {
-        let mut sessions = self.sessions.write().map_err(|_| {
-            EngineError::StopFailed("failed to acquire session lock".to_string())
-        })?;
+        let mut sessions = self
+            .sessions
+            .write()
+            .map_err(|_| EngineError::StopFailed("failed to acquire session lock".to_string()))?;
 
-        let state = sessions.get_mut(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get_mut(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         match how {
             StopMode::Graceful => {
@@ -380,9 +382,9 @@ impl Engine for AiderEngine {
             EngineError::HealthCheckFailed("failed to acquire session lock".to_string())
         })?;
 
-        let state = sessions.get_mut(&session.session_id).ok_or_else(|| {
-            EngineError::SessionNotFound(session.session_id.clone())
-        })?;
+        let state = sessions
+            .get_mut(&session.session_id)
+            .ok_or_else(|| EngineError::SessionNotFound(session.session_id.clone()))?;
 
         // Check if process has exited
         match state.child.try_wait() {
@@ -433,8 +435,7 @@ mod tests {
     #[test]
     fn test_build_command_with_model() {
         let engine = AiderEngine::new();
-        let spec = SpawnSpec::new("Fix the bug")
-            .env("AIDER_MODEL", "gpt-4-turbo");
+        let spec = SpawnSpec::new("Fix the bug").env("AIDER_MODEL", "gpt-4-turbo");
         let cmd = engine.build_command(&spec);
         assert!(cmd.contains("--model gpt-4-turbo"));
     }
@@ -442,8 +443,7 @@ mod tests {
     #[test]
     fn test_build_command_with_files() {
         let engine = AiderEngine::new();
-        let spec = SpawnSpec::new("Refactor these")
-            .env("AIDER_FILES", "src/main.rs,src/lib.rs");
+        let spec = SpawnSpec::new("Refactor these").env("AIDER_FILES", "src/main.rs,src/lib.rs");
         let cmd = engine.build_command(&spec);
         assert!(cmd.contains("--file src/main.rs"));
         assert!(cmd.contains("--file src/lib.rs"));
@@ -452,8 +452,7 @@ mod tests {
     #[test]
     fn test_build_command_with_read_files() {
         let engine = AiderEngine::new();
-        let spec = SpawnSpec::new("Review this")
-            .env("AIDER_READ_FILES", "README.md,DESIGN.md");
+        let spec = SpawnSpec::new("Review this").env("AIDER_READ_FILES", "README.md,DESIGN.md");
         let cmd = engine.build_command(&spec);
         assert!(cmd.contains("--read README.md"));
         assert!(cmd.contains("--read DESIGN.md"));
@@ -462,8 +461,7 @@ mod tests {
     #[test]
     fn test_build_command_with_restore_history() {
         let engine = AiderEngine::new();
-        let spec = SpawnSpec::new("Continue work")
-            .env("AIDER_RESTORE_HISTORY", "1");
+        let spec = SpawnSpec::new("Continue work").env("AIDER_RESTORE_HISTORY", "1");
         let cmd = engine.build_command(&spec);
         assert!(cmd.contains("--restore-chat-history"));
     }
@@ -471,8 +469,7 @@ mod tests {
     #[test]
     fn test_build_command_with_no_git() {
         let engine = AiderEngine::new();
-        let spec = SpawnSpec::new("Do something")
-            .env("AIDER_NO_GIT", "1");
+        let spec = SpawnSpec::new("Do something").env("AIDER_NO_GIT", "1");
         let cmd = engine.build_command(&spec);
         assert!(cmd.contains("--no-git"));
     }

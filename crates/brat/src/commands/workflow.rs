@@ -158,7 +158,10 @@ fn run_run(cli: &Cli, args: &WorkflowRunArgs) -> Result<(), BratError> {
     if cli.json {
         output_success(cli, &instance);
     } else {
-        print_human(cli, &format!("Workflow '{}' executed successfully!", args.name));
+        print_human(
+            cli,
+            &format!("Workflow '{}' executed successfully!", args.name),
+        );
         print_human(cli, &format!("Instance ID: {}", instance.instance_id));
         print_human(cli, &format!("Convoy ID: {}", instance.convoy_id));
         print_human(cli, &format!("Tasks created: {}", instance.task_ids.len()));

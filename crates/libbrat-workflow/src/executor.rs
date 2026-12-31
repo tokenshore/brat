@@ -48,10 +48,8 @@ impl WorkflowExecutor {
     ) -> Result<WorkflowInstance, WorkflowError> {
         // Validate required inputs
         for (name, spec) in &template.inputs {
-            if spec.required && !vars.contains_key(name) {
-                if spec.default.is_none() {
-                    return Err(WorkflowError::MissingInput(name.clone()));
-                }
+            if spec.required && !vars.contains_key(name) && spec.default.is_none() {
+                return Err(WorkflowError::MissingInput(name.clone()));
             }
         }
 
@@ -66,11 +64,18 @@ impl WorkflowExecutor {
         }
 
         // Generate instance ID
-        let instance_id = format!("wf-{}", Uuid::new_v4().to_string().split('-').next().unwrap());
+        let instance_id = format!(
+            "wf-{}",
+            Uuid::new_v4().to_string().split('-').next().unwrap()
+        );
 
         // Create convoy
         let convoy_title = WorkflowParser::substitute_vars(
-            &format!("[{}] {}", template.name, template.description.as_deref().unwrap_or(&template.name)),
+            &format!(
+                "[{}] {}",
+                template.name,
+                template.description.as_deref().unwrap_or(&template.name)
+            ),
             &complete_vars,
         );
         let convoy_body = format!(
@@ -78,12 +83,24 @@ impl WorkflowExecutor {
             instance_id, template.name, complete_vars
         );
 
-        let convoy = self.gritee.convoy_create(&convoy_title, Some(&convoy_body))?;
+        let convoy = self
+            .gritee
+            .convoy_create(&convoy_title, Some(&convoy_body))?;
 
         // Create tasks based on workflow type
         let task_ids = match template.workflow_type {
-            WorkflowType::Workflow => self.create_sequential_tasks(template, &convoy.convoy_id, &complete_vars, &instance_id)?,
-            WorkflowType::Convoy => self.create_parallel_tasks(template, &convoy.convoy_id, &complete_vars, &instance_id)?,
+            WorkflowType::Workflow => self.create_sequential_tasks(
+                template,
+                &convoy.convoy_id,
+                &complete_vars,
+                &instance_id,
+            )?,
+            WorkflowType::Convoy => self.create_parallel_tasks(
+                template,
+                &convoy.convoy_id,
+                &complete_vars,
+                &instance_id,
+            )?,
         };
 
         Ok(WorkflowInstance {
@@ -140,7 +157,10 @@ impl WorkflowExecutor {
                 }
             }
 
-            step_to_task.insert(step.id.clone(), (task.task_id.clone(), task.gritee_issue_id.clone()));
+            step_to_task.insert(
+                step.id.clone(),
+                (task.task_id.clone(), task.gritee_issue_id.clone()),
+            );
             task_ids.push(task.task_id);
         }
 
@@ -195,10 +215,7 @@ impl WorkflowExecutor {
                     DependencyType::DependsOn,
                 ) {
                     // Log but don't fail - dependency tracking is optional
-                    eprintln!(
-                        "Warning: Failed to add synthesis dependency: {}",
-                        e
-                    );
+                    eprintln!("Warning: Failed to add synthesis dependency: {}", e);
                 }
             }
 
@@ -218,11 +235,8 @@ impl WorkflowExecutor {
         let mut temp_visited = std::collections::HashSet::new();
 
         // Build step map for quick lookup
-        let step_map: HashMap<&str, &crate::schema::StepSpec> = template
-            .steps
-            .iter()
-            .map(|s| (s.id.as_str(), s))
-            .collect();
+        let step_map: HashMap<&str, &crate::schema::StepSpec> =
+            template.steps.iter().map(|s| (s.id.as_str(), s)).collect();
 
         // Visit each step
         for step in &template.steps {
