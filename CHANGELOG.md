@@ -18,4 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The repository moved to github.com/tokenshore/brat (#1).
 - License metadata is MIT throughout.
 
+### Fixed
+- Cargo fetches a pinned revision of `zkb-lib` so fresh checkouts build without a sibling `zkb` directory (#2).
+
 [Unreleased]: https://github.com/tokenshore/brat/commits/main
