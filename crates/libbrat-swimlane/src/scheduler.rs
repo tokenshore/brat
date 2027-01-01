@@ -53,7 +53,7 @@ impl SwimlaneScheduler {
         Ok(Self { lanes })
     }
 
-    /// Assign a task to the best available swimlane.
+    /// Start a task immediately on an idle lane or queue it behind the active task.
     pub fn assign_task(
         &mut self,
         task_id: String,
@@ -77,7 +77,11 @@ impl SwimlaneScheduler {
                 file_paths: file_paths.clone(),
             };
 
-            lane.queue.push_back(assignment);
+            if lane.is_busy() {
+                lane.queue.push_back(assignment);
+            } else {
+                lane.active_task = Some(assignment);
+            }
 
             debug!(
                 task_id = %task_id,
